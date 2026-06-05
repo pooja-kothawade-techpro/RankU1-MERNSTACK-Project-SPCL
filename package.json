@@ -2,11 +2,14 @@
   "name": "ranku1-workspace",
   "version": "1.0.0",
   "description": "Unified workspace for RankU1 (Server, Admin Panel, Test Series)",
+  "main": "server/server.js",
   "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
     "dev:server": "cd server && npm run dev",
     "dev:admin": "cd adminPanel && npm run dev",
     "dev:testseries": "cd testSeries && npm run dev",
-    "dev": "concurrently \"npm run dev:server\" \"npm run dev:admin\" \"npm run dev:testseries\"",
+    "dev:all": "concurrently \"npm run dev:server\" \"npm run dev:admin\" \"npm run dev:testseries\"",
     "install:all": "cd server && npm install && cd ../adminPanel && npm install && cd ../testSeries && npm install"
   },
   "devDependencies": {
