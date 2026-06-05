@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # RankU1 Unified Project Workspace
 
 This is the unified root workspace for the RankU1 application.
@@ -21,3 +22,7 @@ This single command will spin up:
 - The backend server on port 5000
 - The Admin Panel on port 5173
 - The Test Series app on port 5174 (or whatever your Vite config specifies)
+=======
+# SPCL-GROUP-PROJECT
+SPCL -GROUP PROJECT 
+>>>>>>> 1158a476165fcf7e852dee526d5fbc72b5c5c5ad
