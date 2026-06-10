@@ -22,10 +22,27 @@ const __dirname = path.dirname(__filename);
 const app = express();
 
 // enable CORS
-app.use(cors());
+// Allow only your Vercel frontend origins (required for browser preflight to pass)
+app.use(
+  cors({
+    origin: [
+      "https://ranku1adminpanel.vercel.app",
+      "https://ranku1testseries.vercel.app",
+      // if you use the full app page as well
+      "https://ranku1-nine.vercel.app",
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
+// Ensure OPTIONS preflight gets CORS headers too (fixes browsers blocking on preflight)
+app.options("*", cors());
 
 // Useful to confirm backend is up when frontend calls the API.
 app.use((req, res, next) => {
+
   if (req.path === '/health') return next();
   // no-op; placeholder for future request logging
   next();
