@@ -1,4 +1,4 @@
-import "./footer.css";
+import "./Footer.css";
 import { Link } from "react-router-dom";
 import { FaInstagram, FaTelegramPlane, FaYoutube, FaApple, FaGooglePlay } from "react-icons/fa";
 import { BsChatDots } from "react-icons/bs";
