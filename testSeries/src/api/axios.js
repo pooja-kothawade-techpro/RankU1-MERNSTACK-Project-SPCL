@@ -1,8 +1,18 @@
 import axios from "axios";
 
+const apiBaseURL = import.meta.env.VITE_API_BASE_URL;
+
+if (!apiBaseURL) {
+  // Hard-fail in misconfigured environments instead of silently defaulting to localhost.
+  throw new Error(
+    "Missing VITE_API_BASE_URL for testSeries. Set it to your backend URL like https://your-domain/api"
+  );
+}
+
 const api = axios.create({
-  baseURL: "http://localhost:5000/api"
+  baseURL: apiBaseURL
 });
+
 
 api.interceptors.request.use((config) => {
 
