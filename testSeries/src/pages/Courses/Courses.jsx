@@ -322,7 +322,7 @@ const Courses = () => {
   useEffect(() => {
     const fetchCourses = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/courses");
+        const response = await fetch("  /api/courses");
         if (response.ok) {
           const data = await response.json();
           setCoursesData(data);
@@ -516,7 +516,7 @@ const Courses = () => {
           {filteredCourses.map((course) => {
             const hasImage = !!course.image;
             const imageUrl = hasImage 
-              ? (course.image.startsWith("http") ? course.image : `http://localhost:5000${course.image}`) 
+              ? (course.image.startsWith("http") ? course.image : `  ${course.image}`) 
               : "";
             
             return (
@@ -601,7 +601,7 @@ const Courses = () => {
               className="explorer-banner"
               style={{
                 background: selectedExploreCourse.image 
-                  ? `url(${selectedExploreCourse.image.startsWith("http") ? selectedExploreCourse.image : `http://localhost:5000${selectedExploreCourse.image}`}) center/cover no-repeat` 
+                  ? `url(${selectedExploreCourse.image.startsWith("http") ? selectedExploreCourse.image : `  ${selectedExploreCourse.image}`}) center/cover no-repeat` 
                   : selectedExploreCourse.gradient || "linear-gradient(135deg, #1e1b4b, #311042)"
               }}
             >

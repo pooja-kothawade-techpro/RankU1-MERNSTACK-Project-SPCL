@@ -10,7 +10,7 @@ const Home = () => {
   useEffect(() => {
     const fetchExams = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/exams");
+        const response = await fetch("  /api/exams");
         if (response.ok) {
           const data = await response.json();
           setExams(data);
@@ -42,7 +42,7 @@ const Home = () => {
     if (customImage) {
       return (
         <img 
-          src={customImage.startsWith("http") ? customImage : `http://localhost:5000${customImage}`} 
+          src={customImage.startsWith("http") ? customImage : `  ${customImage}`} 
           alt={name} 
           className="exam-icon-img" 
         />

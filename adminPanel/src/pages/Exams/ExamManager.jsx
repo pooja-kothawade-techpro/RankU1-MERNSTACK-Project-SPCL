@@ -156,7 +156,6 @@ const ExamManager = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, paddingRight: '1rem' }}>
                   {exam.image ? (
                     <img 
-                     /// src={exam.image.startsWith('http') ? exam.image : `http://localhost:5000${exam.image}`} 
                       alt={exam.name} 
                       style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', background: 'var(--bg-input)' }} 
                     />
@@ -173,7 +172,7 @@ const ExamManager = () => {
                       <strong>Eligibility:</strong> {exam.eligibility} <br/>
                       <strong>Pattern:</strong> {exam.pattern} <br/>
                       <strong>Vacancies:</strong> {exam.vacancies} <br/>
-                      <strong>Syllabus:</strong> {exam.syllabusLink && exam.syllabusLink !== '#' ? <a href={exam.syllabusLink.startsWith('http') ? exam.syllabusLink : `http://localhost:5000${exam.syllabusLink}`} target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)' }}>View Syllabus</a> : 'N/A'}
+                      <strong>Syllabus:</strong> {exam.syllabusLink && exam.syllabusLink !== '#' ? <a href={exam.syllabusLink.startsWith('http') ? exam.syllabusLink : `  ${exam.syllabusLink}`} target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)' }}>View Syllabus</a> : 'N/A'}
                     </div>
                   </div>
                 </div>

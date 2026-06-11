@@ -102,7 +102,7 @@ function Navbar() {
               if (pic.startsWith('data:') || pic.startsWith('http://') || pic.startsWith('https://')) {
                 return pic;
               }
-              const serverUrl = 'http://localhost:5000';
+              const serverUrl = '  ';
               if (pic.startsWith('/')) {
                 return `${serverUrl}${pic}`;
               }

@@ -176,7 +176,7 @@ const CourseManager = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, paddingRight: '1rem' }}>
                   {course.image ? (
                     <img 
-                      src={course.image.startsWith('http') ? course.image : `http://localhost:5000${course.image}`} 
+                      src={course.image.startsWith('http') ? course.image : `  ${course.image}`} 
                       alt={course.title} 
                       style={{ width: '64px', height: '64px', borderRadius: '10px', objectFit: 'cover', background: 'var(--bg-input)' }} 
                     />
