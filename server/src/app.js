@@ -15,6 +15,21 @@ import { errorHandler } from "./middleware/errorMiddleware.js";
 const app = express();
 // enable CORS
 // Allow only your Vercel frontend origins (required for browser preflight to pass)
+app.use(
+  cors({
+    origin: [
+      "https://ranku1adminpanel.vercel.app",
+      "https://ranku1testseries.vercel.app",
+      "https://ranku1-nine.vercel.app",
+      "https://ranku1.vercel.app",        // ← add this
+      "http://localhost:5173",             // ← add this for local dev
+      "http://localhost:3000",             // ← add this for local dev
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 // Useful to confirm backend is up when frontend calls the API.
 app.use((req, res, next) => {
   if (req.path === '/health') return next();
@@ -50,7 +65,5 @@ app.use("/api/news", newsRoutes);
 app.use("/api/exams", examRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/plans", planRoutes);
-
 app.use(errorHandler);
-
 export default app;
