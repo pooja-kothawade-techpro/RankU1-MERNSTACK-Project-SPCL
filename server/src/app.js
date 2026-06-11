@@ -33,8 +33,7 @@ app.use(
   })
 );
 
-// Ensure OPTIONS preflight gets CORS headers too (fixes browsers blocking on preflight)
-app.options("*", cors());
+
 
 // Useful to confirm backend is up when frontend calls the API.
 app.use((req, res, next) => {
