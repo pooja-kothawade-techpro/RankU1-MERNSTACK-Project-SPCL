@@ -23,7 +23,6 @@ const Dashboard = () => {
           api.get('/tests/dashboard-stats'),
           api.get('/tests/my-results')
         ]);
-        
         setStats(statsRes.data);
         setResults(resultsRes.data);
       } catch (error) {
@@ -45,12 +44,13 @@ const Dashboard = () => {
     if (pic.startsWith('data:') || pic.startsWith('http://') || pic.startsWith('https://')) {
       return pic;
     }
-   const serverUrl = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') 
-  || 'https://ranku1server-git-main-pooja-kothawade-projects.vercel.app';
-if (pic.startsWith('/')) {
-  return `${serverUrl}${pic}`;
-}
-return `${serverUrl}/${pic}`;
+    const serverUrl = import.meta.env.VITE_API_BASE_URL?.replace('/api', '')
+      || 'https://ranku1server-git-main-pooja-kothawade-projects.vercel.app';
+    if (pic.startsWith('/')) {
+      return `${serverUrl}${pic}`;
+    }
+    return `${serverUrl}/${pic}`;
+  }; // ✅ closing brace was missing here
 
   const profilePicUrl = getProfilePictureUrl(user?.profilePicture);
 
@@ -114,26 +114,23 @@ return `${serverUrl}/${pic}`;
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '4px' }}>Active Plan</p>
                 <p style={{ color: 'var(--accent-primary)', fontSize: '1.2rem', fontWeight: '700' }}>{plan.name}</p>
               </div>
-              
               <div style={{ flex: 1, minWidth: '150px' }}>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '4px' }}>Purchased On</p>
                 <p style={{ color: 'var(--text-primary)', fontWeight: '600' }}>{new Date(plan.buyDate).toLocaleDateString()}</p>
               </div>
-
               <div style={{ flex: 1, minWidth: '150px' }}>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '4px' }}>Expires On</p>
                 <p style={{ color: 'var(--text-primary)', fontWeight: '600' }}>
                   {plan.name.includes('Lifetime') ? 'Never' : new Date(plan.expireDate).toLocaleDateString()}
                 </p>
               </div>
-
               <div style={{ flex: 1, minWidth: '150px' }}>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '4px' }}>Status</p>
-                <span style={{ 
-                  background: isExpired ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)', 
-                  color: isExpired ? 'var(--danger)' : 'var(--success)', 
-                  padding: '4px 12px', 
-                  borderRadius: '20px', 
+                <span style={{
+                  background: isExpired ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
+                  color: isExpired ? 'var(--danger)' : 'var(--success)',
+                  padding: '4px 12px',
+                  borderRadius: '20px',
                   fontWeight: '700',
                   fontSize: '0.85rem'
                 }}>
@@ -171,9 +168,7 @@ return `${serverUrl}/${pic}`;
                         {res.score} / {res.totalMarks}
                       </span>
                     </td>
-                    <td>
-                      <span className="rank-badge">#{res.rank}</span>
-                    </td>
+                    <td><span className="rank-badge">#{res.rank}</span></td>
                     <td>
                       <Link to={`/result/${res._id}`} className="view-btn">View Report</Link>
                     </td>
@@ -183,7 +178,8 @@ return `${serverUrl}/${pic}`;
             </table>
           ) : (
             <div className="no-results-text" style={{ textAlign: 'center', padding: '3rem' }}>
-              You haven't taken any tests yet. <Link to="/test-series" style={{ color: 'var(--accent-primary)', fontWeight: '700' }}>Start now!</Link>
+              You haven't taken any tests yet.{' '}
+              <Link to="/test-series" style={{ color: 'var(--accent-primary)', fontWeight: '700' }}>Start now!</Link>
             </div>
           )}
         </div>
