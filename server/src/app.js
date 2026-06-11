@@ -12,24 +12,27 @@ import examRoutes from "./routes/examRoutes.js";
 import courseRoutes from "./routes/courseRoutes.js";
 import planRoutes from "./routes/planRoutes.js";
 import { errorHandler } from "./middleware/errorMiddleware.js";
+
 const app = express();
-// enable CORS
-// Allow only your Vercel frontend origins (required for browser preflight to pass)
+
 app.use(cors({
   origin: true,
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 }));
-// Useful to confirm backend is up when frontend calls the API.
+
+// ✅ THIS is what was missing — handles preflight OPTIONS requests
+app.options('*', cors());
+
 app.use((req, res, next) => {
   if (req.path === '/health') return next();
-  // no-op; placeholder for future request logging
   next();
 });
+
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
-// Database connection middleware
+
 app.use(async (req, res, next) => {
   try {
     await connectDB();
@@ -38,7 +41,7 @@ app.use(async (req, res, next) => {
     next(error);
   }
 });
-// Health check endpoint
+
 app.get('/health', (req, res) => {
   res.status(200).json({ 
     status: 'ok',
@@ -46,6 +49,7 @@ app.get('/health', (req, res) => {
     mongoUri: process.env.MONGO_URI ? 'configured' : 'NOT CONFIGURED'
   });
 });
+
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/tests", testRoutes);
@@ -57,4 +61,5 @@ app.use("/api/exams", examRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/plans", planRoutes);
 app.use(errorHandler);
+
 export default app;
