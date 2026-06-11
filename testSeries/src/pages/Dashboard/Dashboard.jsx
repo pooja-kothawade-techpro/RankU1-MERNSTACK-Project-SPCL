@@ -45,12 +45,12 @@ const Dashboard = () => {
     if (pic.startsWith('data:') || pic.startsWith('http://') || pic.startsWith('https://')) {
       return pic;
     }
-    const serverUrl = 'http://localhost:5000';
-    if (pic.startsWith('/')) {
-      return `${serverUrl}${pic}`;
-    }
-    return `${serverUrl}/${pic}`;
-  };
+   const serverUrl = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') 
+  || 'https://ranku1server-git-main-pooja-kothawade-projects.vercel.app';
+if (pic.startsWith('/')) {
+  return `${serverUrl}${pic}`;
+}
+return `${serverUrl}/${pic}`;
 
   const profilePicUrl = getProfilePictureUrl(user?.profilePicture);
 
