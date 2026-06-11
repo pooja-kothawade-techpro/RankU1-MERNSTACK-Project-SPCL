@@ -19,19 +19,7 @@ const app = express();
 
 // enable CORS
 // Allow only your Vercel frontend origins (required for browser preflight to pass)
-app.use(
-  cors({
-    origin: [
-      "https://ranku1adminpanel.vercel.app",
-      "https://ranku1testseries.vercel.app",
-      // if you use the full app page as well
-      "https://ranku1-nine.vercel.app",
-    ],
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+
 
 
 
