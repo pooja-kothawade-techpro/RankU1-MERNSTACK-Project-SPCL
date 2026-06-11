@@ -12,29 +12,17 @@ import examRoutes from "./routes/examRoutes.js";
 import courseRoutes from "./routes/courseRoutes.js";
 import planRoutes from "./routes/planRoutes.js";
 import { errorHandler } from "./middleware/errorMiddleware.js";
-
-
-
 const app = express();
-
 // enable CORS
 // Allow only your Vercel frontend origins (required for browser preflight to pass)
-
-
-
-
 // Useful to confirm backend is up when frontend calls the API.
 app.use((req, res, next) => {
-
   if (req.path === '/health') return next();
   // no-op; placeholder for future request logging
   next();
 });
-
-
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
-
 // Database connection middleware
 app.use(async (req, res, next) => {
   try {
@@ -44,8 +32,6 @@ app.use(async (req, res, next) => {
     next(error);
   }
 });
-
-
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.status(200).json({ 
@@ -54,7 +40,6 @@ app.get('/health', (req, res) => {
     mongoUri: process.env.MONGO_URI ? 'configured' : 'NOT CONFIGURED'
   });
 });
-
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/tests", testRoutes);
