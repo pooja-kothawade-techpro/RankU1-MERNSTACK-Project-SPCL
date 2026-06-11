@@ -1,5 +1,5 @@
 import Question from "../models/questionModel.js";
-import { PDFParse } from "pdf-parse-new";
+import PDFParse from "pdf-parse-new";
 
 // @desc    Get all questions for a test
 // @route   GET /api/questions/test/:testId
