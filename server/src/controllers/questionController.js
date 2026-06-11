@@ -1,5 +1,5 @@
 import Question from "../models/questionModel.js";
-import { PDFParse } from "pdf-parse";
+import { PDFParse } from "pdf-parse-new";
 
 // @desc    Get all questions for a test
 // @route   GET /api/questions/test/:testId
@@ -111,9 +111,8 @@ export const importQuestionsFromPdf = async (req, res) => {
     }
 
     // Parse PDF from memory buffer
-    const parser = new PDFParse({ data: req.file.buffer });
-    const pdfData = await parser.getText();
-    const text = pdfData.text;
+   const pdfData = await pdfParse(req.file.buffer);
+const text = pdfData.text;
 
     // -------------------------------------------------------
     // Flexible PDF Question Parser
