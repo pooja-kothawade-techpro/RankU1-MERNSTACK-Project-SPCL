@@ -1,3 +1,4 @@
+//authservice.js
 import User from "../models/userModel.js";
 
 export const registerService = async (name, email, password, mobileNumber) => {
