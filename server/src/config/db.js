@@ -1,31 +1,33 @@
 import mongoose from "mongoose";
 
-let cachedConnection = null;
+let cachedConnectionPromise = null;
 
 const connectDB = async () => {
   if (mongoose.connection.readyState === 1) {
     return mongoose.connection;
   }
 
-  if (cachedConnection) {
-    return cachedConnection;
+  if (cachedConnectionPromise) {
+    await cachedConnectionPromise;
+    return mongoose.connection;
   }
 
+  const mongoUri = process.env.MONGO_URI;
+  if (!mongoUri) {
+    throw new Error("MONGO_URI environment variable is required");
+  }
+
+  cachedConnectionPromise = mongoose.connect(mongoUri, {
+    bufferCommands: true,
+  });
+
   try {
-    const mongoUri = process.env.MONGO_URI;
-    if (!mongoUri) {
-      throw new Error("MONGO_URI environment variable is required");
-    }
-
-    cachedConnection = await mongoose.connect(mongoUri, {
-      bufferCommands: false,
-    });
-
+    await cachedConnectionPromise;
     console.log("MongoDB Connected Successfully");
-    return cachedConnection;
+    return mongoose.connection;
   } catch (error) {
+    cachedConnectionPromise = null;
     console.error("MongoDB connection failed:", error.message);
-    cachedConnection = null;
     throw error;
   }
 };
