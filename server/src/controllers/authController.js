@@ -82,14 +82,18 @@ export const login = async (req, res, next) => {
       }
     });
   } catch (error) {
-  res.status(500).json({
-    success: false,
-    message: error.message
-  });
-}
+    const knownErrors = [
+      "Please provide email or mobile number",
+      "User not found",
+      "Invalid password"
+    ];
 
+    res.status(knownErrors.includes(error.message) ? 401 : 500).json({
+      success: false,
+      message: error.message
+    });
+  }
 };
-
 import User from "../models/userModel.js";
 
 // Forgot Password (Generate OTP)
