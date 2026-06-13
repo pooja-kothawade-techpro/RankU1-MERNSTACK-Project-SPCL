@@ -59,23 +59,15 @@ export const register = async (req, res, next) => {
 
 // Login
 export const login = async (req, res, next) => {
-
   try {
-
     const { identifier, email, mobileNumber, password } = req.body;
     const loginId = identifier || email || mobileNumber;
 
-    const user = await loginService(
-      loginId,
-      password
-    );
+    const user = await loginService(loginId, password);
 
     res.json({
-
       success: true,
-
       token: generateToken(user._id),
-
       user: {
         id: user._id,
         name: user.name,
@@ -88,16 +80,19 @@ export const login = async (req, res, next) => {
         plan: user.plan,
         createdAt: user.createdAt
       }
-
     });
-
   } catch (error) {
-  res.status(500).json({
-    success: false,
-    message: error.message
-  });
-}
+    const knownErrors = [
+      "Please provide email or mobile number",
+      "User not found",
+      "Invalid password"
+    ];
 
+    res.status(knownErrors.includes(error.message) ? 401 : 500).json({
+      success: false,
+      message: error.message
+    });
+  }
 };
 
 import User from "../models/userModel.js";
@@ -318,6 +313,7 @@ export const requestLoginOtp = async (req, res, next) => {
         : (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_ACCOUNT_SID !== 'ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX' ? "Login OTP code sent successfully via SMS!" : "Login OTP sent successfully (Simulated in server logs)")
     });
   } catch (error) {
+      console.error("requestLoginOtp error:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -373,6 +369,7 @@ export const loginWithOtp = async (req, res, next) => {
     });
 
   } catch (error) {
+    console.error("login error:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
