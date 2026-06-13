@@ -82,17 +82,12 @@ export const login = async (req, res, next) => {
       }
     });
   } catch (error) {
-    const knownErrors = [
-      "Please provide email or mobile number",
-      "User not found",
-      "Invalid password"
-    ];
+  res.status(500).json({
+    success: false,
+    message: error.message
+  });
+}
 
-    res.status(knownErrors.includes(error.message) ? 401 : 500).json({
-      success: false,
-      message: error.message
-    });
-  }
 };
 
 import User from "../models/userModel.js";
@@ -184,7 +179,8 @@ export const forgotPassword = async (req, res, next) => {
         : `OTP sent successfully to your Gmail (Simulated in server logs)`
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+  console.error("requestLoginOtp error:", error);
+  res.status(500).json({ success: false, message: error.message }); 
   }
 };
 
