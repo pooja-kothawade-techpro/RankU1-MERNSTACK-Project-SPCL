@@ -2,62 +2,59 @@ import mongoose from "mongoose";
 
 const testSchema = new mongoose.Schema(
   {
-    title: {
+    exam: {
       type: String,
       required: true,
       trim: true,
     },
-
+    testTitle: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    examCategory: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    seriesTitle: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     description: {
       type: String,
       required: true,
+      default: "",
     },
-
-    category: {
-      type: String,
-      required: true,
-    },
-
-    totalTests: {
-      type: Number,
-      default: 0,
-    },
-
-    duration: {
-      type: String,
-      required: true,
-    },
-
-    verified: {
-      type: Boolean,
-      default: true,
-    },
-
     difficulty: {
       type: String,
       enum: ["Easy", "Medium", "Hard"],
       default: "Easy",
     },
-
-    isPublished: {
-      type: Boolean,
-      default: true,
-    },
-
-    testType: {
-      type: String,
-      enum: ["Live", "Mock", "PYQ", "Sectional", "Topicwise"],
-      default: "Mock",
-    },
-
     questionsLimit: {
       type: Number,
       default: 0,
     },
-    isFree: {
-      type: Boolean,
-      default: true,
+    duration: {
+      type: String,
+      required: true,
     },
+    marks: {
+      type: String,
+      required: true,
+    },
+    questionType: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    teststatus: {
+      type: String,
+      enum: ["free", "locked", "scheduled", "availablesoon"],
+      required: true,
+      default: "free",
+    }
   },
   {
     timestamps: true,
