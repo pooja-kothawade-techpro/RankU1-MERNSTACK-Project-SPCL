@@ -13,3 +13,9 @@ build/
 
 # logs
 *.log
+/bin/
+/Libs/
+/.settings/
+/.classpath
+.svn/
+.cache/

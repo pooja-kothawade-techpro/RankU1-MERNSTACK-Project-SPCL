@@ -59,23 +59,15 @@ export const register = async (req, res, next) => {
 
 // Login
 export const login = async (req, res, next) => {
-
   try {
-
     const { identifier, email, mobileNumber, password } = req.body;
     const loginId = identifier || email || mobileNumber;
 
-    const user = await loginService(
-      loginId,
-      password
-    );
+    const user = await loginService(loginId, password);
 
     res.json({
-
       success: true,
-
       token: generateToken(user._id),
-
       user: {
         id: user._id,
         name: user.name,
@@ -88,16 +80,20 @@ export const login = async (req, res, next) => {
         plan: user.plan,
         createdAt: user.createdAt
       }
-
     });
-
   } catch (error) {
-  res.status(500).json({
-    success: false,
-    message: error.message
-  });
-}
+    const knownErrors = [
+    console.error("login error:", error);
+      "Please provide email or mobile number",
+      "User not found",
+      "Invalid password"
+    ];
 
+    res.status(knownErrors.includes(error.message) ? 401 : 500).json({
+      success: false,
+      message: error.message
+    });
+  }
 };
 
 import User from "../models/userModel.js";
@@ -189,7 +185,8 @@ export const forgotPassword = async (req, res, next) => {
         : `OTP sent successfully to your Gmail (Simulated in server logs)`
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+  console.error("requestLoginOtp error:", error);
+  res.status(500).json({ success: false, message: error.message }); 
   }
 };
 
