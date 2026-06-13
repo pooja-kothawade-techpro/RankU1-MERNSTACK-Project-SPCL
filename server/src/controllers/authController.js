@@ -83,6 +83,7 @@ export const login = async (req, res, next) => {
     });
   } catch (error) {
     console.error("login error:", error);
+    
     const knownErrors = [
       "Please provide email or mobile number",
       "User not found",
