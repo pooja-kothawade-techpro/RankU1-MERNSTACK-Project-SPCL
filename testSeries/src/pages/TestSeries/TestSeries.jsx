@@ -18,15 +18,25 @@ const TestSeries = () => {
         if (data && data.length > 0) {
           const grouped = {};
           data.forEach(t => {
-            if (!grouped[t.category]) {
-              grouped[t.category] = { 
+            const examKey = t.exam || t.category;
+            if (!examKey) return;
+
+            if (!grouped[examKey]) {
+              grouped[examKey] = {
                 ...t, 
-                title: `${t.category} Exam Series`, 
-                description: `Comprehensive mock tests, live exams, and practice papers for ${t.category}.`,
+                category: examKey,
+                title: t.seriesTitle || `${examKey} Exam Series`, 
+                description: t.description || `Comprehensive mock tests, live exams, and practice papers for ${examKey}.`,
                 totalTests: 1 
               };
             } else {
-              grouped[t.category].totalTests += 1;
+              grouped[examKey].totalTests += 1;
+              if (!grouped[examKey].seriesTitle && t.seriesTitle) {
+                grouped[examKey].seriesTitle = t.seriesTitle;
+              }
+              if ((!grouped[examKey].title || grouped[examKey].title === `${examKey} Exam Series`) && t.seriesTitle) {
+                grouped[examKey].title = t.seriesTitle;
+              }
             }
           });
           setTests(Object.values(grouped));
