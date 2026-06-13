@@ -10,7 +10,6 @@ import ForgotPassword from './pages/Auth/ForgotPassword'
 import TestResults from './pages/Tests/TestResults'
 import CourseManager from './pages/Courses/CourseManager'
 import UpdatesManager from './pages/Updates/UpdatesManager'
-import CategoryManager from './pages/Categories/CategoryManager'
 import RevenueManager from './pages/Revenue/RevenueManager'
 import PlanManager from './pages/Plans/PlanManager'
 import Sidebar from './components/Sidebar'
@@ -36,7 +35,6 @@ function App() {
           <Route path="/test-results" element={isAuthenticated ? <TestResults /> : <Navigate to="/login" />} />
           <Route path="/users" element={isAuthenticated ? <UserManager /> : <Navigate to="/login" />} />
           <Route path="/courses" element={isAuthenticated ? <CourseManager /> : <Navigate to="/login" />} />
-          <Route path="/categories" element={isAuthenticated ? <CategoryManager /> : <Navigate to="/login" />} />
           <Route path="/revenue" element={isAuthenticated ? <RevenueManager /> : <Navigate to="/login" />} />
           <Route path="/plans" element={isAuthenticated ? <PlanManager /> : <Navigate to="/login" />} />
           <Route path="/updates" element={isAuthenticated ? <UpdatesManager /> : <Navigate to="/login" />} />

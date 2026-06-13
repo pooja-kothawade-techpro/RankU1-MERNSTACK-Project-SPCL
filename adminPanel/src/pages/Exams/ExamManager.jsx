@@ -1,3 +1,4 @@
+import CategoryManager from '../Categories/CategoryManager';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
@@ -262,4 +263,18 @@ const ExamManager = () => {
   );
 };
 
-export default ExamManager;
+
+
+const ExamManagerWithCategories = () => {
+  return (
+    <>
+      <ExamManager />
+      <div style={{ marginTop: '2rem' }}>
+        <CategoryManager />
+      </div>
+    </>
+  );
+};
+
+export default ExamManagerWithCategories;
+
