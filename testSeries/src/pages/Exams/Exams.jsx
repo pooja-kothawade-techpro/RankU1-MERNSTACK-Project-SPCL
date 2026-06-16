@@ -37,7 +37,7 @@ const Exams = () => {
   useEffect(() => {
     const fetchExams = async () => {
       try {
-        const response = await fetch('  /api/exams');
+        const response = await fetch('/api/exams');
         if (response.ok) {
           const data = await response.json();
           setExamsData(data);
@@ -105,7 +105,7 @@ const Exams = () => {
     if (exam.syllabusLink && exam.syllabusLink !== '#') {
       const url = exam.syllabusLink.startsWith('http')
         ? exam.syllabusLink
-        : `  ${exam.syllabusLink}`;
+        : `${exam.syllabusLink}`;
       window.open(url, '_blank', 'noopener,noreferrer');
     } else {
       alert(`📘 Syllabus for ${exam.name} will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.`);
@@ -177,7 +177,7 @@ const Exams = () => {
                     <div className="exam-item-icon-circle">
                       {exam.image ? (
                         <img 
-                          src={exam.image.startsWith('http') ? exam.image : `  ${exam.image}`} 
+                          src={exam.image.startsWith('http') ? exam.image : `${exam.image}`} 
                           alt={exam.name} 
                           className="exam-item-icon-img"
                         />
