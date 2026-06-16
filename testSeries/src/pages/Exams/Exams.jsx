@@ -1,4 +1,3 @@
-```jsx
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../../api/axios';
@@ -19,7 +18,7 @@ const defaultCategories = [
   'Saral-Seva'
 ];
 
-const Exams = () => {
+function Exams() {
   const location = useLocation();
   const [examsData, setExamsData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -31,13 +30,19 @@ const Exams = () => {
     ...defaultCategories,
     ...new Set(
       examsData
-        .map((e) => e.category)
-        .filter((cat) => cat && !defaultCategories.some((c) => c.toLowerCase() === cat.toLowerCase()))
+        .map(function (e) {
+          return e.category;
+        })
+        .filter(function (cat) {
+          return cat && !defaultCategories.some(function (c) {
+            return c.toLowerCase() === cat.toLowerCase();
+          });
+        })
     )
   ];
 
-  useEffect(() => {
-    const fetchExams = async () => {
+  useEffect(function () {
+    const fetchExams = async function () {
       try {
         const response = await api.get('/exams');
         const data = response.data || [];
@@ -56,12 +61,12 @@ const Exams = () => {
     fetchExams();
   }, []);
 
-  useEffect(() => {
+  useEffect(function () {
     if (location.state && location.state.search) {
       const searchVal = location.state.search;
-      const matchedCategory = dynamicCategories.find(
-        (cat) => cat.toLowerCase() === searchVal.toLowerCase()
-      );
+      const matchedCategory = dynamicCategories.find(function (cat) {
+        return cat.toLowerCase() === searchVal.toLowerCase();
+      });
 
       if (matchedCategory) {
         setSelectedCategory(matchedCategory);
@@ -73,46 +78,53 @@ const Exams = () => {
     }
   }, [location.state, examsData]);
 
-  const filteredExams = examsData.filter((exam) => {
+  const filteredExams = examsData.filter(function (exam) {
     const matchesCategory =
       selectedCategory === 'All' ||
       (exam.category && exam.category.toLowerCase() === selectedCategory.toLowerCase());
 
+    const examName = exam.name || '';
+    const examEligibility = exam.eligibility || '';
+    const examPattern = exam.pattern || '';
+
     const matchesSearch =
-      exam.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      exam.eligibility.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      exam.pattern.toLowerCase().includes(searchTerm.toLowerCase());
+      examName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      examEligibility.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      examPattern.toLowerCase().includes(searchTerm.toLowerCase());
 
     return matchesCategory && matchesSearch;
   });
 
-  useEffect(() => {
+  useEffect(function () {
     if (filteredExams.length > 0) {
-      const isStillInList = filteredExams.some((e) => e._id === selectedExam?._id);
+      const isStillInList = filteredExams.some(function (e) {
+        return e._id === (selectedExam ? selectedExam._id : null);
+      });
       if (!isStillInList) {
         setSelectedExam(filteredExams[0]);
       }
     } else {
       setSelectedExam(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCategory, searchTerm, examsData]);
+  }, [selectedCategory, searchTerm, examsData, filteredExams, selectedExam]);
 
-const handleSyllabusClick = (exam) => {
-  if (exam.syllabusLink && exam.syllabusLink !== '#') {
-   const url = exam.syllabusLink.startsWith('http')
-  ? exam.syllabusLink
-  : api.defaults.baseURL + exam.syllabusLink;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  } else {
-alert('Syllabus for ' + exam.name + ' will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.'); 
- }
-};
+  const handleSyllabusClick = function (exam) {
+    if (exam.syllabusLink && exam.syllabusLink !== '#') {
+      const url = exam.syllabusLink.startsWith('http')
+        ? exam.syllabusLink
+        : api.defaults.baseURL + exam.syllabusLink;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } else {
+      alert('Syllabus for ' + exam.name + ' will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.');
+    }
+  };
 
   return (
     <div className="exam-page-container">
       <div className="exam-page-header">
-        <h1 className="exam-page-title">Government <span className="gradient-highlight">Exam Directory</span></h1>
+        <h1 className="exam-page-title">
+          Government <span className="gradient-highlight">Exam Directory</span>
+        </h1>
         <p className="exam-page-subtitle">
           Get comprehensive details about every major competitive exam in India, from eligibility and pattern to syllabus and vacancies.
         </p>
@@ -125,17 +137,22 @@ alert('Syllabus for ' + exam.name + ' will be available soon. Stay tuned for det
           <div className="categories-sidebar">
             <h3 className="sidebar-title">Categories</h3>
             <div className="categories-list">
-              {dynamicCategories.map((cat) => (
-                <button
-                  key={cat}
-className={'category-item-btn ' + (selectedCategory === cat ? 'active' : '')}                  onClick={() => setSelectedCategory(cat)}
-                >
-                  <span>{cat}</span>
-                  <svg className="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                </button>
-              ))}
+              {dynamicCategories.map(function (cat) {
+                return (
+                  <button
+                    key={cat}
+                    className={'category-item-btn ' + (selectedCategory === cat ? 'active' : '')}
+                    onClick={function () {
+                      setSelectedCategory(cat);
+                    }}
+                  >
+                    <span>{cat}</span>
+                    <svg className="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -146,29 +163,37 @@ className={'category-item-btn ' + (selectedCategory === cat ? 'active' : '')}   
                 className="search-box-input"
                 placeholder="Search exams..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={function (e) {
+                  setSearchTerm(e.target.value);
+                }}
               />
               {searchTerm && (
-                <button className="clear-search-btn" onClick={() => setSearchTerm('')}>
+                <button className="clear-search-btn" onClick={function () {
+                  setSearchTerm('');
+                }}>
                   ✕
                 </button>
               )}
             </div>
 
             <div className="exams-scroll-list">
-              {filteredExams.map((exam) => {
+              {filteredExams.map(function (exam) {
                 const firstLetter = exam.name ? exam.name.charAt(0) : '?';
-                const isSelected = selectedExam?._id === exam._id;
+                const isSelected = selectedExam && selectedExam._id === exam._id;
 
                 return (
                   <div
                     key={exam._id}
-className={'exam-list-item-card ' + (isSelected ? 'selected' : '')}                    onClick={() => setSelectedExam(exam)}
+                    className={'exam-list-item-card ' + (isSelected ? 'selected' : '')}
+                    onClick={function () {
+                      setSelectedExam(exam);
+                    }}
                   >
                     <div className="exam-item-icon-circle">
                       {exam.image ? (
                         <img
-src={exam.image.startsWith('http') ? exam.image : api.defaults.baseURL + exam.image}                          alt={exam.name}
+                          src={exam.image.startsWith('http') ? exam.image : api.defaults.baseURL + exam.image}
+                          alt={exam.name}
                           className="exam-item-icon-img"
                         />
                       ) : (
@@ -210,7 +235,8 @@ src={exam.image.startsWith('http') ? exam.image : api.defaults.baseURL + exam.im
                       <h3>Overview</h3>
                     </div>
                     <p className="details-section-text">
-{selectedExam.overview || (selectedExam.name + ' is a competitive government exam conducted for recruitment into various roles. Check eligibility criteria, paper patterns, and vacancies below.')}                    </p>
+                      {selectedExam.overview || (selectedExam.name + ' is a competitive government exam conducted for recruitment into various roles. Check eligibility criteria, paper patterns, and vacancies below.')}
+                    </p>
                   </div>
 
                   <div className="details-section">
@@ -239,7 +265,9 @@ src={exam.image.startsWith('http') ? exam.image : api.defaults.baseURL + exam.im
                 </div>
 
                 <div className="details-footer-action">
-                  <button className="details-action-btn" onClick={() => handleSyllabusClick(selectedExam)}>
+                  <button className="details-action-btn" onClick={function () {
+                    handleSyllabusClick(selectedExam);
+                  }}>
                     <span>📘 View Syllabus & Details</span>
                   </button>
                 </div>
@@ -256,7 +284,6 @@ src={exam.image.startsWith('http') ? exam.image : api.defaults.baseURL + exam.im
       )}
     </div>
   );
-};
+}
 
 export default Exams;
-```
