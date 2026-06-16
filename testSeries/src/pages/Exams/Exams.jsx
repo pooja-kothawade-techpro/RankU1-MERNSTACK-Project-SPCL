@@ -210,8 +210,7 @@ src={exam.image.startsWith('http') ? exam.image : api.defaults.baseURL + exam.im
                       <h3>Overview</h3>
                     </div>
                     <p className="details-section-text">
-                      {selectedExam.overview || `${selectedExam.name} is a competitive government exam conducted for recruitment into various roles. Check eligibility criteria, paper patterns, and vacancies below.`}
-                    </p>
+{selectedExam.overview || (selectedExam.name + ' is a competitive government exam conducted for recruitment into various roles. Check eligibility criteria, paper patterns, and vacancies below.')}                    </p>
                   </div>
 
                   <div className="details-section">
