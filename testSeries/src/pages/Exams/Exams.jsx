@@ -100,13 +100,13 @@ const Exams = () => {
 
 const handleSyllabusClick = (exam) => {
   if (exam.syllabusLink && exam.syllabusLink !== '#') {
-    const url = exam.syllabusLink.startsWith('http')
-      ? exam.syllabusLink
-      : api.defaults.baseURL + exam.syllabusLink;
+   const url = exam.syllabusLink.startsWith('http')
+  ? exam.syllabusLink
+  : api.defaults.baseURL + exam.syllabusLink;
     window.open(url, '_blank', 'noopener,noreferrer');
   } else {
-    alert('Syllabus for ' + exam.name + ' will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.');
-  }
+alert('Syllabus for ' + exam.name + ' will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.'); 
+ }
 };
 
   return (
@@ -128,8 +128,7 @@ const handleSyllabusClick = (exam) => {
               {dynamicCategories.map((cat) => (
                 <button
                   key={cat}
-                  className={`category-item-btn ${selectedCategory === cat ? 'active' : ''}`}
-                  onClick={() => setSelectedCategory(cat)}
+className={'category-item-btn ' + (selectedCategory === cat ? 'active' : '')}                  onClick={() => setSelectedCategory(cat)}
                 >
                   <span>{cat}</span>
                   <svg className="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -164,8 +163,7 @@ const handleSyllabusClick = (exam) => {
                 return (
                   <div
                     key={exam._id}
-                    className={`exam-list-item-card ${isSelected ? 'selected' : ''}`}
-                    onClick={() => setSelectedExam(exam)}
+className={'exam-list-item-card ' + (isSelected ? 'selected' : '')}                    onClick={() => setSelectedExam(exam)}
                   >
                     <div className="exam-item-icon-circle">
                       {exam.image ? (
