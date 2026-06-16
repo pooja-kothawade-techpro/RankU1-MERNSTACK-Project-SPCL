@@ -1,11 +1,10 @@
-import CategoryManager from '../Categories/CategoryManager';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 
 const ExamManager = () => {
   const [exams, setExams] = useState([]);
-  
+
   const [name, setName] = useState('');
   const [eligibility, setEligibility] = useState('');
   const [pattern, setPattern] = useState('');
@@ -19,18 +18,18 @@ const ExamManager = () => {
   const [editingExam, setEditingExam] = useState(null);
 
   const categoriesList = [
-    "SSC",
-    "MPSC",
-    "UPSC",
-    "BANKING",
-    "RAILWAY",
-    "MH CET",
-    "महाराष्ट्र पोलीस भरती",
-    "Railways",
-    "Defence",
-    "State Exams",
-    "Saral-Seva",
-    "Others"
+    'SSC',
+    'MPSC',
+    'UPSC',
+    'BANKING',
+    'RAILWAY',
+    'MH CET',
+    'महाराष्ट्र पोलीस भरती',
+    'Railways',
+    'Defence',
+    'State Exams',
+    'Saral-Seva',
+    'Others'
   ];
 
   const fetchExams = async () => {
@@ -59,6 +58,7 @@ const ExamManager = () => {
       formData.append('vacancies', vacancies);
       formData.append('overview', overview);
       formData.append('category', category);
+
       if (syllabusFile) {
         formData.append('syllabusPdf', syllabusFile);
       }
@@ -89,8 +89,8 @@ const ExamManager = () => {
       setCategory('SSC');
       setSyllabusFile(null);
       setImageFile(null);
-      setFileInputKey(prev => prev + 1);
-      setImageInputKey(prev => prev + 1);
+      setFileInputKey((prev) => prev + 1);
+      setImageInputKey((prev) => prev + 1);
       fetchExams();
     } catch (err) {
       console.error(err);
@@ -108,8 +108,8 @@ const ExamManager = () => {
     setCategory(exam.category || 'SSC');
     setSyllabusFile(null);
     setImageFile(null);
-    setFileInputKey(prev => prev + 1);
-    setImageInputKey(prev => prev + 1);
+    setFileInputKey((prev) => prev + 1);
+    setImageInputKey((prev) => prev + 1);
   };
 
   const handleCancelEdit = () => {
@@ -122,8 +122,8 @@ const ExamManager = () => {
     setCategory('SSC');
     setSyllabusFile(null);
     setImageFile(null);
-    setFileInputKey(prev => prev + 1);
-    setImageInputKey(prev => prev + 1);
+    setFileInputKey((prev) => prev + 1);
+    setImageInputKey((prev) => prev + 1);
   };
 
   const handleDeleteExam = async (id) => {
@@ -148,17 +148,17 @@ const ExamManager = () => {
       </div>
 
       <div className="grid-2col-sidebar">
-        
         <div className="glass-panel">
           <h3 style={{ marginBottom: '1rem' }}>Active Exams</h3>
           <ul style={{ listStyle: 'none' }}>
-            {exams.map(exam => (
+            {exams.map((exam) => (
               <li key={exam._id} style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, paddingRight: '1rem' }}>
                   {exam.image ? (
-                    <img 
-                      alt={exam.name} 
-                      style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', background: 'var(--bg-input)' }} 
+                    <img
+                      src={exam.image.startsWith('http') ? exam.image : `${api.defaults.baseURL}${exam.image}`}
+                      alt={exam.name}
+                      style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', background: 'var(--bg-input)' }}
                     />
                   ) : (
                     <div style={{ width: '48px', height: '48px', borderRadius: '8px', background: 'var(--bg-input)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem' }}>
@@ -168,26 +168,38 @@ const ExamManager = () => {
                   <div style={{ flex: 1 }}>
                     <strong style={{ fontSize: '1.1rem', color: 'var(--text-primary)' }}>{exam.name}</strong>
                     <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '0.25rem' }}>
-                      <strong>Category:</strong> {exam.category || 'Others'} <br/>
-                      <strong>Overview:</strong> {exam.overview || 'N/A'} <br/>
-                      <strong>Eligibility:</strong> {exam.eligibility} <br/>
-                      <strong>Pattern:</strong> {exam.pattern} <br/>
-                      <strong>Vacancies:</strong> {exam.vacancies} <br/>
-                      <strong>Syllabus:</strong> {exam.syllabusLink && exam.syllabusLink !== '#' ? <a href={exam.syllabusLink.startsWith('http') ? exam.syllabusLink : `  ${exam.syllabusLink}`} target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)' }}>View Syllabus</a> : 'N/A'}
+                      <strong>Category:</strong> {exam.category || 'Others'} <br />
+                      <strong>Overview:</strong> {exam.overview || 'N/A'} <br />
+                      <strong>Eligibility:</strong> {exam.eligibility} <br />
+                      <strong>Pattern:</strong> {exam.pattern} <br />
+                      <strong>Vacancies:</strong> {exam.vacancies} <br />
+                      <strong>Syllabus:</strong>{' '}
+                      {exam.syllabusLink && exam.syllabusLink !== '#'
+                        ? (
+                          <a
+                            href={exam.syllabusLink.startsWith('http') ? exam.syllabusLink : `${api.defaults.baseURL}${exam.syllabusLink}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ color: 'var(--accent-primary)' }}
+                          >
+                            View Syllabus
+                          </a>
+                        )
+                        : 'N/A'}
                     </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button 
-                    onClick={() => handleEditClick(exam)} 
-                    className="btn-outline" 
+                  <button
+                    onClick={() => handleEditClick(exam)}
+                    className="btn-outline"
                     style={{ padding: '0.5rem 1rem', fontSize: '0.85rem' }}
                   >
                     Edit
                   </button>
-                  <button 
-                    onClick={() => handleDeleteExam(exam._id)} 
-                    className="btn-primary" 
+                  <button
+                    onClick={() => handleDeleteExam(exam._id)}
+                    className="btn-primary"
                     style={{ background: 'var(--danger)', padding: '0.5rem 1rem', fontSize: '0.85rem' }}
                   >
                     Delete
@@ -204,30 +216,30 @@ const ExamManager = () => {
         <div className="glass-panel" style={{ height: 'fit-content' }}>
           <h3 style={{ marginBottom: '1rem' }}>{editingExam ? 'Edit Exam' : 'Create New Exam'}</h3>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <input type="text" placeholder="Exam Name (e.g., UPSC)" value={name} onChange={e => setName(e.target.value)} required />
-            <input type="text" placeholder="Eligibility" value={eligibility} onChange={e => setEligibility(e.target.value)} required />
-            <input type="text" placeholder="Exam Pattern" value={pattern} onChange={e => setPattern(e.target.value)} required />
-            <input type="text" placeholder="Vacancies (e.g., ~1,000)" value={vacancies} onChange={e => setVacancies(e.target.value)} required />
-            <textarea placeholder="Exam Overview / Description" value={overview} onChange={e => setOverview(e.target.value)} style={{ padding: '0.75rem 1rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-main)', outline: 'none', height: '100px', resize: 'vertical' }} />
-            
+            <input type="text" placeholder="Exam Name (e.g., UPSC)" value={name} onChange={(e) => setName(e.target.value)} required />
+            <input type="text" placeholder="Eligibility" value={eligibility} onChange={(e) => setEligibility(e.target.value)} required />
+            <input type="text" placeholder="Exam Pattern" value={pattern} onChange={(e) => setPattern(e.target.value)} required />
+            <input type="text" placeholder="Vacancies (e.g., ~1,000)" value={vacancies} onChange={(e) => setVacancies(e.target.value)} required />
+            <textarea placeholder="Exam Overview / Description" value={overview} onChange={(e) => setOverview(e.target.value)} style={{ padding: '0.75rem 1rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-main)', outline: 'none', height: '100px', resize: 'vertical' }} />
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'left' }}>Exam Category</label>
-              <select value={category} onChange={e => setCategory(e.target.value)} style={{ padding: '0.75rem 1rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-main)', outline: 'none' }}>
-                {categoriesList.map(cat => (
+              <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ padding: '0.75rem 1rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-main)', outline: 'none' }}>
+                {categoriesList.map((cat) => (
                   <option key={cat} value={cat}>{cat}</option>
                 ))}
               </select>
             </div>
-            
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'left' }}>
                 Syllabus PDF File {editingExam && '(Leave empty to keep current)'}
               </label>
-              <input 
+              <input
                 key={fileInputKey}
-                type="file" 
-                accept="application/pdf" 
-                onChange={e => setSyllabusFile(e.target.files[0])}
+                type="file"
+                accept="application/pdf"
+                onChange={(e) => setSyllabusFile(e.target.files[0])}
                 style={{ padding: '0.5rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-main)' }}
               />
             </div>
@@ -236,11 +248,11 @@ const ExamManager = () => {
               <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'left' }}>
                 Exam Screenshot / Logo Image {editingExam && '(Leave empty to keep current)'}
               </label>
-              <input 
+              <input
                 key={imageInputKey}
-                type="file" 
-                accept="image/*" 
-                onChange={e => setImageFile(e.target.files[0])}
+                type="file"
+                accept="image/*"
+                onChange={(e) => setImageFile(e.target.files[0])}
                 style={{ padding: '0.5rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-main)' }}
               />
             </div>
@@ -257,24 +269,9 @@ const ExamManager = () => {
             </div>
           </form>
         </div>
-
       </div>
     </div>
   );
 };
 
-
-
-const ExamManagerWithCategories = () => {
-  return (
-    <>
-      <ExamManager />
-      <div style={{ marginTop: '2rem' }}>
-        <CategoryManager />
-      </div>
-    </>
-  );
-};
-
-export default ExamManagerWithCategories;
-
+export default ExamManager;
