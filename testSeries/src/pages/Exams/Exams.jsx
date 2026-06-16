@@ -105,7 +105,7 @@ const handleSyllabusClick = (exam) => {
       : api.defaults.baseURL + exam.syllabusLink;
     window.open(url, '_blank', 'noopener,noreferrer');
   } else {
-    alert(`📘 Syllabus for ${exam.name} will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.`);
+    alert('Syllabus for ' + exam.name + ' will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.');
   }
 };
 
@@ -170,8 +170,7 @@ const handleSyllabusClick = (exam) => {
                     <div className="exam-item-icon-circle">
                       {exam.image ? (
                         <img
-                          src={exam.image.startsWith('http') ? exam.image : `${api.defaults.baseURL}${exam.image}`}
-                          alt={exam.name}
+src={exam.image.startsWith('http') ? exam.image : api.defaults.baseURL + exam.image}                          alt={exam.name}
                           className="exam-item-icon-img"
                         />
                       ) : (
