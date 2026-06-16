@@ -98,16 +98,16 @@ const Exams = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCategory, searchTerm, examsData]);
 
-  const handleSyllabusClick = (exam) => {
-    if (exam.syllabusLink && exam.syllabusLink !== '#') {
-      const url = exam.syllabusLink.startsWith('http')
-        ? exam.syllabusLink
-        : `${api.defaults.baseURL}${exam.syllabusLink}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } else {
-      alert(`📘 Syllabus for ${exam.name} will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.`);
-    }
-  };
+ const handleSyllabusClick = (exam) => {
+  if (exam.syllabusLink && exam.syllabusLink !== '#') {
+    const url = exam.syllabusLink.startsWith('http')
+      ? exam.syllabusLink
+      : `${api.defaults.baseURL}${exam.syllabusLink}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  } else {
+    alert(`📘 Syllabus for ${exam.name} will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.`);
+  }
+};
 
   return (
     <div className="exam-page-container">
