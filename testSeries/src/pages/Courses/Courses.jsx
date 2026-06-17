@@ -1,23 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import api from "../../api/axios";
 import "./Courses.css";
-import { 
-  FaBolt, 
-  FaBullseye, 
-  FaStar, 
-  FaSearch, 
-  FaUsers, 
-  FaClock, 
-  FaTimes, 
-  FaPlay, 
-  FaLock, 
-  FaChevronDown, 
-  FaChevronUp, 
-  FaFileAlt, 
-  FaCheckCircle, 
-  FaGlobe, 
-  FaVideo 
+import {
+  FaBolt,
+  FaBullseye,
+  FaStar,
+  FaSearch,
+  FaUsers,
+  FaClock,
+  FaTimes,
+  FaPlay,
+  FaLock,
+  FaChevronDown,
+  FaChevronUp,
+  FaFileAlt,
+  FaCheckCircle,
+  FaGlobe,
+  FaVideo
 } from "react-icons/fa";
 
 // Structured mock data for course contents
@@ -158,7 +159,7 @@ const getCourseDetails = (courseTitle) => {
   if (mockCurriculum[normalizedTitle]) {
     return mockCurriculum[normalizedTitle];
   }
-  
+
   return {
     overview: `Detailed learning module for ${courseTitle || "Premium Course"}. Hand-crafted to guarantee conceptual clarity and extensive practice.`,
     highlights: [
@@ -204,23 +205,21 @@ const Courses = () => {
   const [selectedType, setSelectedType] = useState("All Types");
   const [loading, setLoading] = useState(true);
 
-  // Modal State
   const [selectedExploreCourse, setSelectedExploreCourse] = useState(null);
   const [activeTab, setActiveTab] = useState("curriculum");
   const [expandedSections, setExpandedSections] = useState({});
   const [playingVideoUrl, setPlayingVideoUrl] = useState(null);
   const [playingVideoTitle, setPlayingVideoTitle] = useState(null);
 
-  // Simulated Player States
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const totalDuration = 180; // 3 minutes mock length
+  const totalDuration = 180;
 
   useEffect(() => {
     let interval = null;
     if (isPlaying && selectedExploreCourse) {
       interval = setInterval(() => {
-        setCurrentTime(prev => {
+        setCurrentTime((prev) => {
           if (prev >= totalDuration) {
             setIsPlaying(false);
             return 0;
@@ -235,19 +234,19 @@ const Courses = () => {
   }, [isPlaying, selectedExploreCourse]);
 
   const togglePlayPause = () => {
-    setIsPlaying(prev => !prev);
+    setIsPlaying((prev) => !prev);
   };
 
   const formatTime = (secs) => {
     const mins = Math.floor(secs / 60);
     const remainingSecs = secs % 60;
-    return `${mins}:${remainingSecs < 10 ? '0' : ''}${remainingSecs}`;
+    return `${mins}:${remainingSecs < 10 ? "0" : ""}${remainingSecs}`;
   };
 
   const getSubtitleText = (videoTitle, secs) => {
     const title = videoTitle ? videoTitle.toUpperCase() : "";
     let subtitles = [];
-    
+
     if (title.includes("PREPARATION MASTERCLASS")) {
       subtitles = [
         { time: 0, text: "Hello everyone, welcome to the Intelligence Bureau ACIO Exam Masterclass." },
@@ -322,11 +321,8 @@ const Courses = () => {
   useEffect(() => {
     const fetchCourses = async () => {
       try {
-        const response = await fetch("  /api/courses");
-        if (response.ok) {
-          const data = await response.json();
-          setCoursesData(data);
-        }
+        const response = await api.get('/courses');
+        setCoursesData(response.data || []);
       } catch (error) {
         console.error("Error fetching courses for user page:", error);
       } finally {
@@ -336,7 +332,6 @@ const Courses = () => {
     fetchCourses();
   }, []);
 
-  // Lock body scroll when modal is open
   useEffect(() => {
     if (selectedExploreCourse) {
       document.body.classList.add("modal-open-lock");
@@ -348,34 +343,32 @@ const Courses = () => {
     };
   }, [selectedExploreCourse]);
 
-  // Filter courses based on search keyword and selects
-  const filteredCourses = coursesData.filter(course => {
-    const matchesSearch = 
+  const filteredCourses = coursesData.filter((course) => {
+    const matchesSearch =
       (course.title && course.title.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (course.subtitle && course.subtitle.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (course.exam && course.exam.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    const matchesExam = 
-      selectedExam === "All Exams" || 
+    const matchesExam =
+      selectedExam === "All Exams" ||
       (course.exam && (
         course.exam.toLowerCase().includes(selectedExam.toLowerCase()) ||
         selectedExam.toLowerCase().includes(course.exam.toLowerCase())
       ));
 
-    const matchesType = 
-      selectedType === "All Types" || 
+    const matchesType =
+      selectedType === "All Types" ||
       (course.type && course.type.toLowerCase() === selectedType.toLowerCase());
 
     return matchesSearch && matchesExam && matchesType;
   });
 
-  // Extract unique exam tags dynamically from fetched courses
-  const uniqueExams = ["All Exams", ...new Set(coursesData.map(c => c.exam).filter(Boolean))];
+  const uniqueExams = ["All Exams", ...new Set(coursesData.map((c) => c.exam).filter(Boolean))];
 
   const handleExplore = (course) => {
     setSelectedExploreCourse(course);
     setActiveTab("curriculum");
-    setExpandedSections({ 0: true }); // Expand the first section by default
+    setExpandedSections({ 0: true });
     setPlayingVideoUrl(null);
     setPlayingVideoTitle(null);
     setIsPlaying(false);
@@ -394,13 +387,12 @@ const Courses = () => {
     setSelectedType("All Types");
   };
 
-  // Check if current user has active premium plan
   const checkUserHasActivePlan = () => {
     if (!user) return false;
     if (user.plan && user.plan.isActive) return true;
     try {
       const localPlan = localStorage.getItem(`userPlan_${user._id}`);
-      if (localPlan && localPlan !== 'undefined') {
+      if (localPlan && localPlan !== "undefined") {
         const parsedPlan = JSON.parse(localPlan);
         if (parsedPlan && parsedPlan.expireDate && new Date(parsedPlan.expireDate) > new Date()) {
           return true;
@@ -413,19 +405,15 @@ const Courses = () => {
   };
 
   const isPremiumUser = checkUserHasActivePlan();
-  
-  // Get current active details
   const courseDetails = selectedExploreCourse ? getCourseDetails(selectedExploreCourse.title) : null;
 
-  // Toggle syllabus accordions
   const toggleSection = (index) => {
-    setExpandedSections(prev => ({
+    setExpandedSections((prev) => ({
       ...prev,
       [index]: !prev[index]
     }));
   };
 
-  // Launch play state for video
   const playVideo = (video) => {
     setPlayingVideoUrl(video.url);
     setPlayingVideoTitle(video.title);
@@ -433,13 +421,12 @@ const Courses = () => {
     setCurrentTime(0);
   };
 
-  // Handle CTA Enrollment button clicks
   const handleEnrollClick = (course) => {
     if (!user) {
       navigate("/login");
       return;
     }
-    
+
     if (course.isFree || course.price === 0 || (course.type && course.type.toLowerCase() === "free")) {
       navigate("/dashboard");
     } else {
@@ -453,47 +440,40 @@ const Courses = () => {
 
   return (
     <section className="courses-section">
-      {/* Pre Heading */}
       <div className="pre-heading">
         <FaBolt /> ACADEMIC EXCELLENCE HUB
       </div>
 
-      {/* Heading */}
       <h1 className="main-heading">
         Elevate Your Learning <br />
         <span className="yellow-highlight">Beyond Excellence.</span>
       </h1>
 
-      {/* Description */}
       <p className="description">
         Access our curated library of premium courses, specifically engineered
         to help you conquer competitive exams with confidence.
       </p>
 
-      {/* Features */}
       <div className="features">
         <span><FaBullseye /> Exam Focused</span>
         <span><FaBolt /> Live Classes</span>
         <span><FaStar /> Expert Curated</span>
       </div>
 
-      {/* Search + Filter */}
       <div className="search-filter">
-        {/* LEFT */}
         <div className="search-box">
           <FaSearch className="search-icon" />
-          <input 
-            type="text" 
-            placeholder="Search courses or exams..." 
+          <input
+            type="text"
+            placeholder="Search courses or exams..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
 
-        {/* RIGHT */}
         <div className="filters">
           <select value={selectedExam} onChange={(e) => setSelectedExam(e.target.value)}>
-            {uniqueExams.map(ex => (
+            {uniqueExams.map((ex) => (
               <option key={ex} value={ex}>{ex}</option>
             ))}
           </select>
@@ -506,7 +486,6 @@ const Courses = () => {
         </div>
       </div>
 
-      {/* COURSES GRID */}
       {loading ? (
         <div className="courses-loading" style={{ color: "var(--text-secondary)", marginTop: "40px" }}>
           Loading courses...
@@ -515,17 +494,16 @@ const Courses = () => {
         <div className="courses-grid">
           {filteredCourses.map((course) => {
             const hasImage = !!course.image;
-            const imageUrl = hasImage 
-              ? (course.image.startsWith("http") ? course.image : `  ${course.image}`) 
+            const imageUrl = hasImage
+              ? (course.image.startsWith("http") ? course.image : api.defaults.baseURL + course.image)
               : "";
-            
+
             return (
               <div key={course._id || course.id} className="course-card">
-                {/* Image Area with Gradient or Uploaded Banner */}
-                <div 
-                  className="course-image-area" 
-                  style={{ 
-                    background: hasImage ? `url(${imageUrl}) center/cover no-repeat` : course.gradient 
+                <div
+                  className="course-image-area"
+                  style={{
+                    background: hasImage ? `url(${imageUrl}) center/cover no-repeat` : course.gradient
                   }}
                 >
                   <div className="card-top-badges">
@@ -537,12 +515,10 @@ const Courses = () => {
                   {!hasImage && <div className="course-image-title">{course.title}</div>}
                 </div>
 
-                {/* Course Info Body */}
                 <div className="course-card-body">
                   <h3 className="course-title">{course.title}</h3>
                   <p className="course-subtitle">{course.subtitle}</p>
 
-                  {/* Course Meta Info */}
                   <div className="course-stats">
                     <div className="stat-item">
                       <FaUsers />
@@ -558,7 +534,6 @@ const Courses = () => {
                     </div>
                   </div>
 
-                  {/* Footer details */}
                   <div className="course-card-footer">
                     <div className="price-info">
                       {course.isFree ? (
@@ -589,24 +564,19 @@ const Courses = () => {
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* PREMIUM COURSE EXPLORER MODAL */}
-      {/* ========================================================================= */}
       {selectedExploreCourse && courseDetails && (
         <div className="course-explorer-overlay" onClick={handleCloseModal}>
           <div className="course-explorer-container" onClick={(e) => e.stopPropagation()}>
-            
-            {/* Modal Header Banner */}
-            <div 
+            <div
               className="explorer-banner"
               style={{
-                background: selectedExploreCourse.image 
-                  ? `url(${selectedExploreCourse.image.startsWith("http") ? selectedExploreCourse.image : `  ${selectedExploreCourse.image}`}) center/cover no-repeat` 
+                background: selectedExploreCourse.image
+                  ? `url(${selectedExploreCourse.image.startsWith("http") ? selectedExploreCourse.image : api.defaults.baseURL + selectedExploreCourse.image}) center/cover no-repeat`
                   : selectedExploreCourse.gradient || "linear-gradient(135deg, #1e1b4b, #311042)"
               }}
             >
               <div className="explorer-banner-overlay"></div>
-              
+
               <button className="explorer-close-btn" onClick={handleCloseModal}>
                 <FaTimes />
               </button>
@@ -615,7 +585,7 @@ const Courses = () => {
                 <span className="explorer-badge-exam">{selectedExploreCourse.exam}</span>
                 <h2 className="explorer-course-title">{selectedExploreCourse.title}</h2>
                 <p className="explorer-course-subtitle">{selectedExploreCourse.subtitle}</p>
-                
+
                 <div className="explorer-banner-meta">
                   <span className="meta-item"><FaUsers /> {selectedExploreCourse.students || "1.2k+"} Students</span>
                   <span className="meta-item"><FaStar style={{ color: "#facc15" }} /> {selectedExploreCourse.rating || "4.9"} Rating</span>
@@ -624,27 +594,22 @@ const Courses = () => {
               </div>
             </div>
 
-            {/* Modal Content Columns */}
             <div className="explorer-body">
-              
-              {/* Left Column - Navigation and Interactive Content */}
               <div className="explorer-main">
-                
-                {/* Tabs Navigator */}
                 <div className="explorer-tabs">
-                  <button 
+                  <button
                     className={`explorer-tab-btn ${activeTab === "curriculum" ? "active" : ""}`}
                     onClick={() => setActiveTab("curriculum")}
                   >
                     Syllabus
                   </button>
-                  <button 
+                  <button
                     className={`explorer-tab-btn ${activeTab === "videos" ? "active" : ""}`}
                     onClick={() => setActiveTab("videos")}
                   >
                     Mock Videos ({courseDetails.videos.length})
                   </button>
-                  <button 
+                  <button
                     className={`explorer-tab-btn ${activeTab === "details" ? "active" : ""}`}
                     onClick={() => setActiveTab("details")}
                   >
@@ -652,16 +617,13 @@ const Courses = () => {
                   </button>
                 </div>
 
-                {/* Tab Panel Content */}
                 <div className="explorer-tab-panel">
-                  
-                  {/* Tab 1: Curriculum Syllabus */}
                   {activeTab === "curriculum" && (
                     <div className="panel-curriculum">
                       <p className="panel-intro-text">
                         Browse through the planned lessons, reference notes, and study blueprints configured for this course.
                       </p>
-                      
+
                       <div className="syllabus-accordions">
                         {courseDetails.sections.map((section, idx) => {
                           const isExpanded = !!expandedSections[idx];
@@ -687,7 +649,7 @@ const Courses = () => {
                                         )}
                                         <span className="item-title">{item.title}</span>
                                       </div>
-                                      
+
                                       <div className="item-row-right">
                                         <span className="item-meta">{item.duration || item.size}</span>
                                         {selectedExploreCourse.isFree || (selectedExploreCourse.type && selectedExploreCourse.type.toLowerCase() === "free") || isPremiumUser ? (
@@ -707,21 +669,18 @@ const Courses = () => {
                     </div>
                   )}
 
-                  {/* Tab 2: Simulated & Interactive Video Preview Player */}
                   {activeTab === "videos" && (
                     <div className="panel-videos">
-                      
-                      {/* Interactive Video Player */}
                       <div className="video-player-frame">
                         {playingVideoUrl ? (
                           <div className="video-embed-container">
-                            <iframe 
-                              src={playingVideoUrl} 
+                            <iframe
+                              src={playingVideoUrl}
                               title={playingVideoTitle}
                               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                               allowFullScreen
                               className="html5-video-player"
-                              style={{ border: 'none' }}
+                              style={{ border: "none" }}
                             ></iframe>
                             <div className="video-title-bar">
                               <span>{playingVideoTitle}</span>
@@ -734,13 +693,13 @@ const Courses = () => {
                             </div>
                           </div>
                         ) : (
-                          <div 
+                          <div
                             className="video-player-placeholder"
-                            style={{ 
+                            style={{
                               backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.85)), url(${courseDetails.videos[0]?.thumbnail || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop"})`
                             }}
                           >
-                            <button 
+                            <button
                               className="pulsing-play-button"
                               onClick={() => playVideo(courseDetails.videos[0])}
                             >
@@ -756,14 +715,13 @@ const Courses = () => {
                         )}
                       </div>
 
-                      {/* Playlist */}
                       <h4 className="playlist-heading">Course Preview & Sample Lectures</h4>
                       <div className="video-playlist-list">
                         {courseDetails.videos.map((vid, vidIdx) => {
                           const isCurrent = playingVideoTitle === vid.title;
                           return (
-                            <div 
-                              key={vidIdx} 
+                            <div
+                              key={vidIdx}
                               className={`playlist-item-card ${isCurrent ? "playing" : ""}`}
                               onClick={() => playVideo(vid)}
                             >
@@ -783,18 +741,16 @@ const Courses = () => {
                           );
                         })}
                       </div>
-
                     </div>
                   )}
 
-                  {/* Tab 3: Detailed Highlights */}
                   {activeTab === "details" && (
                     <div className="panel-details">
                       <div className="details-overview-section">
                         <h4>Course Overview</h4>
                         <p>{courseDetails.overview}</p>
                       </div>
-                      
+
                       <div className="details-highlights-section">
                         <h4>What you'll get in this program</h4>
                         <div className="highlights-grid">
@@ -818,17 +774,15 @@ const Courses = () => {
                       </div>
                     </div>
                   )}
-
                 </div>
               </div>
 
-              {/* Right Column - Premium Enrollment Card */}
               <div className="explorer-sidebar">
                 <div className="enroll-card">
                   <span className={`enroll-card-badge ${selectedExploreCourse.isFree || (selectedExploreCourse.type && selectedExploreCourse.type.toLowerCase() === "free") ? "free" : "premium"}`}>
                     {selectedExploreCourse.isFree || (selectedExploreCourse.type && selectedExploreCourse.type.toLowerCase() === "free") ? "FREE COURSE" : "PREMIUM COURSE"}
                   </span>
-                  
+
                   <div className="enroll-card-pricing">
                     {selectedExploreCourse.isFree || (selectedExploreCourse.type && selectedExploreCourse.type.toLowerCase() === "free") ? (
                       <span className="price-free">FREE</span>
@@ -850,8 +804,7 @@ const Courses = () => {
                     <div className="feat-line"><FaCheckCircle className="feat-check" /> Desktop & Mobile Access</div>
                   </div>
 
-                  {/* Main Call to Action */}
-                  <button 
+                  <button
                     className="enroll-cta-button"
                     onClick={() => handleEnrollClick(selectedExploreCourse)}
                   >
@@ -879,9 +832,7 @@ const Courses = () => {
                   </p>
                 </div>
               </div>
-
             </div>
-
           </div>
         </div>
       )}
