@@ -452,7 +452,7 @@ const Courses = () => {
       <p className="description">
         Access our curated library of premium courses, specifically engineered
         to help you conquer competitive exams with confidence.
-      </p>
+      </p><br><br>
 
       <div className="features">
         <span><FaBullseye /> Exam Focused</span>
