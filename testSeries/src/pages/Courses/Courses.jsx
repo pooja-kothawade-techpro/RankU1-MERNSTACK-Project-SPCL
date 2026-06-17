@@ -449,10 +449,10 @@ const Courses = () => {
         <span className="yellow-highlight">Beyond Excellence.</span>
       </h1>
 
-      <p className="description">
+      <p className="description" style={{ marginBottom: '2rem' }}>
         Access our curated library of premium courses, specifically engineered
         to help you conquer competitive exams with confidence.
-      </p><br><br>
+      </p>
 
       <div className="features">
         <span><FaBullseye /> Exam Focused</span>
