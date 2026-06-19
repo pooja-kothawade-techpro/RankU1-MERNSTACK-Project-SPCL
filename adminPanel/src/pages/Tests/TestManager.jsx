@@ -331,14 +331,39 @@ const TestManager = () => {
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Test Title</label>
-              <select value={formData.testTitle} onChange={(e) => handleChange('testTitle', e.target.value)}>
-                {availableTitles.map((title) => (
-                  <option key={title} value={title}>{title}</option>
-                ))}
-              </select>
-            </div>
+<div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+  <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Test Title</label>
+  <input
+    type="text"
+    placeholder="Enter test title, e.g. MPSC Combine Group A Test 03"
+    value={formData.testTitle}
+    onChange={(e) => handleChange('testTitle', e.target.value)}
+    required
+  />
+  {availableTitles.length > 0 && (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.2rem' }}>
+      {availableTitles.map((title) => (
+        <button
+          key={title}
+          type="button"
+          className="btn-outline"
+          style={{
+            padding: '0.25rem 0.6rem',
+            fontSize: '0.75rem',
+            borderRadius: '6px',
+            height: 'auto',
+            background: formData.testTitle === title ? 'rgba(250, 204, 21, 0.08)' : 'transparent',
+            borderColor: formData.testTitle === title ? 'var(--primary)' : 'var(--border-color)',
+            color: formData.testTitle === title ? 'var(--primary)' : 'var(--text-muted)',
+          }}
+          onClick={() => handleChange('testTitle', title)}
+        >
+          {title}
+        </button>
+      ))}
+    </div>
+  )}
+</div>
 
             <div className="grid-2col-equal" style={{ gap: '1rem' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
