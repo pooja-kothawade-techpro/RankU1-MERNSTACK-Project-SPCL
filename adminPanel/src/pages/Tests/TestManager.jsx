@@ -39,7 +39,7 @@ const examCategoryOptions = ['mocktests', 'Live Exam', 'PYQ', 'Sectional'];
 const difficultyOptions = ['Easy', 'Medium', 'Hard'];
 const durationSuggestions = ['90 Mins', '120 Mins', '60 Mins', '30 Mins', '20 Mins'];
 const marksSuggestions = ['200 marks', '500 marks'];
-const questionTypeOptions = ['MCQ', 'Written'];
+const questionTypeOptions = ['MCQ', 'Written', 'Mixed'];
 const testStatusOptions = [
   { value: 'free', label: 'Unlocked - Free Mock' },
   { value: 'locked', label: 'Locked - Paid Mock' },
@@ -469,13 +469,7 @@ const TestManager = () => {
               />
             </div>
 
-            <div style={{ padding: '0.85rem 1rem', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', color: 'var(--text-muted)', fontSize: '0.85rem', lineHeight: 1.5 }}>
-              <strong style={{ color: '#fff' }}>Question behavior:</strong>{' '}
-              {formData.questionType === 'MCQ'
-                ? 'MCQ selected - admin can add answer options.'
-                : 'Written selected - answer options should not be required.'}
-            </div>
-
+           
             <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
               <button type="submit" className="btn-primary" style={{ flex: 1, padding: '0.8rem', justifyContent: 'center', fontSize: '1rem', borderRadius: '8px' }}>
                 {editingTest ? '💾 Save Changes' : '🚀 Add Test to Database'}
