@@ -37,8 +37,8 @@ const testTitleOptionsMap = {
 
 const examCategoryOptions = ['mocktests', 'Live Exam', 'PYQ', 'Sectional'];
 const difficultyOptions = ['Easy', 'Medium', 'Hard'];
-const durationOptions = ['90 Mins', '120 Mins', '60 Mins', '30 Mins', '20 Mins'];
-const marksOptions = ['200 marks', '500 marks'];
+const durationSuggestions = ['90 Mins', '120 Mins', '60 Mins', '30 Mins', '20 Mins'];
+const marksSuggestions = ['200 marks', '500 marks'];
 const questionTypeOptions = ['MCQ', 'Written'];
 const testStatusOptions = [
   { value: 'free', label: 'Unlocked - Free Mock' },
@@ -374,88 +374,88 @@ const TestManager = () => {
             <div className="grid-2col-equal" style={{ gap: '1rem' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                 <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Duration</label>
-                <select value={formData.duration} onChange={(e) => handleChange('duration', e.target.value)}>
-                  {durationOptions.map((option) => (
+                <input
+                  type="text"
+                  placeholder="Enter duration, e.g. 90 Mins"
+                  value={formData.duration}
+                  onChange={(e) => handleChange('duration', e.target.value)}
+                  required
+                />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.2rem' }}>
+                  {durationSuggestions.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      className="btn-outline"
+                      style={{
+                        padding: '0.25rem 0.6rem',
+                        fontSize: '0.75rem',
+                        borderRadius: '6px',
+                        height: 'auto',
+                        background: formData.duration === option ? 'rgba(250, 204, 21, 0.08)' : 'transparent',
+                        borderColor: formData.duration === option ? 'var(--primary)' : 'var(--border-color)',
+                        color: formData.duration === option ? 'var(--primary)' : 'var(--text-muted)',
+                      }}
+                      onClick={() => handleChange('duration', option)}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Marks</label>
+                <input
+                  type="text"
+                  placeholder="Enter marks, e.g. 200 marks"
+                  value={formData.marks}
+                  onChange={(e) => handleChange('marks', e.target.value)}
+                  required
+                />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.2rem' }}>
+                  {marksSuggestions.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      className="btn-outline"
+                      style={{
+                        padding: '0.25rem 0.6rem',
+                        fontSize: '0.75rem',
+                        borderRadius: '6px',
+                        height: 'auto',
+                        background: formData.marks === option ? 'rgba(250, 204, 21, 0.08)' : 'transparent',
+                        borderColor: formData.marks === option ? 'var(--primary)' : 'var(--border-color)',
+                        color: formData.marks === option ? 'var(--primary)' : 'var(--text-muted)',
+                      }}
+                      onClick={() => handleChange('marks', option)}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid-2col-equal" style={{ gap: '1rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Question Type</label>
+                <select value={formData.questionType} onChange={(e) => handleChange('questionType', e.target.value)}>
+                  {questionTypeOptions.map((option) => (
                     <option key={option} value={option}>{option}</option>
                   ))}
                 </select>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Marks</label>
-                <select value={formData.marks} onChange={(e) => handleChange('marks', e.target.value)}>
-                  {marksOptions.map((option) => (
-                    <option key={option} value={option}>{option}</option>
+                <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Test Status</label>
+                <select value={formData.teststatus} onChange={(e) => handleChange('teststatus', e.target.value)}>
+                  {testStatusOptions.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
                   ))}
                 </select>
               </div>
             </div>
-
-           <div className="grid-2col-equal" style={{ gap: '1rem' }}>
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-    <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Duration</label>
-    <input
-      type="text"
-      placeholder="Enter duration, e.g. 90 Mins"
-      value={formData.duration}
-      onChange={(e) => handleChange('duration', e.target.value)}
-      required
-    />
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.2rem' }}>
-      {durationSuggestions.map((option) => (
-        <button
-          key={option}
-          type="button"
-          className="btn-outline"
-          style={{
-            padding: '0.25rem 0.6rem',
-            fontSize: '0.75rem',
-            borderRadius: '6px',
-            height: 'auto',
-            background: formData.duration === option ? 'rgba(250, 204, 21, 0.08)' : 'transparent',
-            borderColor: formData.duration === option ? 'var(--primary)' : 'var(--border-color)',
-            color: formData.duration === option ? 'var(--primary)' : 'var(--text-muted)',
-          }}
-          onClick={() => handleChange('duration', option)}
-        >
-          {option}
-        </button>
-      ))}
-    </div>
-  </div>
-
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-    <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Marks</label>
-    <input
-      type="text"
-      placeholder="Enter marks, e.g. 200 marks"
-      value={formData.marks}
-      onChange={(e) => handleChange('marks', e.target.value)}
-      required
-    />
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.2rem' }}>
-      {marksSuggestions.map((option) => (
-        <button
-          key={option}
-          type="button"
-          className="btn-outline"
-          style={{
-            padding: '0.25rem 0.6rem',
-            fontSize: '0.75rem',
-            borderRadius: '6px',
-            height: 'auto',
-            background: formData.marks === option ? 'rgba(250, 204, 21, 0.08)' : 'transparent',
-            borderColor: formData.marks === option ? 'var(--primary)' : 'var(--border-color)',
-            color: formData.marks === option ? 'var(--primary)' : 'var(--text-muted)',
-          }}
-          onClick={() => handleChange('marks', option)}
-        >
-          {option}
-        </button>
-      ))}
-    </div>
-  </div>
-</div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
               <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Question Limit</label>
