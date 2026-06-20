@@ -150,6 +150,7 @@ const TestSeriesDetail = () => {
             const isFree = paper.teststatus === 'free';
             const isAvailableSoon = paper.teststatus === 'availablesoon';
             const isScheduled = paper.teststatus === 'scheduled';
+            const questionsCount = paper.questionsCount ?? paper.questions?.length ?? 0;
 
             return (
               <div className="testListItem" key={paper._id}>
@@ -198,6 +199,15 @@ const TestSeriesDetail = () => {
                     </span>
                     <span>•</span>
                     <span>{paper.marks}</span>
+                    <span>•</span>
+                    <span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M9 11H15"/>
+                        <path d="M9 15H15"/>
+                        <path d="M5 4H19C20.1046 4 21 4.89543 21 6V18C21 19.1046 20.1046 20 19 20H5C3.89543 20 3 19.1046 3 18V6C3 4.89543 3.89543 4 5 4Z"/>
+                      </svg>
+                      {questionsCount} Questions
+                    </span>
                   </div>
                 </div>
 
