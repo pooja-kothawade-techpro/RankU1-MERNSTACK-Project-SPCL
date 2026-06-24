@@ -7,34 +7,41 @@ export const getTests = async (req, res) => {
   try {
     const filter = {};
 
-    if (req.query.exam) {
-      filter.exam = req.query.exam;
-    }
-    if (req.query.seriesTitle) {
-      filter.seriesTitle = req.query.seriesTitle;
-    }
-    if (req.query.examCategory) {
-      filter.examCategory = req.query.examCategory;
-    }
-    if (req.query.teststatus) {
-      filter.teststatus = req.query.teststatus;
-    }
-    if (req.query.questionType) {
-      filter.questionType = req.query.questionType;
-    }
-    if (req.query.difficulty) {
-      filter.difficulty = req.query.difficulty;
-    }
+    if (req.query.exam) filter.exam = req.query.exam;
+    if (req.query.seriesTitle) filter.seriesTitle = req.query.seriesTitle;
+    if (req.query.examCategory) filter.examCategory = req.query.examCategory;
+    if (req.query.teststatus) filter.teststatus = req.query.teststatus;
+    if (req.query.questionType) filter.questionType = req.query.questionType;
+    if (req.query.difficulty) filter.difficulty = req.query.difficulty;
 
-    const tests = await Test.find(filter).sort({ createdAt: -1 });
+    const tests = await Test.aggregate([
+      { $match: filter },
+      { $sort: { createdAt: -1 } },
+      {
+        $lookup: {
+          from: "questions",
+          localField: "_id",
+          foreignField: "testId",
+          as: "questions"
+        }
+      },
+      {
+        $addFields: {
+          questionCount: { $size: "$questions" }
+        }
+      },
+      {
+        $project: {
+          questions: 0
+        }
+      }
+    ]);
+
     res.json(tests);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json({ message: error.message });
   }
 };
-
 // CREATE TEST
 export const createTest = async (req, res) => {
   try {
