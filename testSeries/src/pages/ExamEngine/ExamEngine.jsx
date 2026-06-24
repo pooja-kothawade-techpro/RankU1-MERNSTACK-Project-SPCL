@@ -29,6 +29,8 @@ const ExamEngine = () => {
   const [timeLeft, setTimeLeft] = useState(0);
   const [initialTimeLeft, setInitialTimeLeft] = useState(0);
   const [violationCount, setViolationCount] = useState(0);
+  const [screenshotAttempts, setScreenshotAttempts] = useState(0);
+  const [warningMessage, setWarningMessage] = useState('');
 
   // FETCH TEST & RESTORE STATE
   useEffect(() => {
@@ -129,10 +131,12 @@ const ExamEngine = () => {
         selectedOptionIndex
       }));
 
+      const totalViolations = violationCount + screenshotAttempts;
+
       const res = await api.post(`/tests/${id}/submit`, {
         answers: formattedAnswers,
         duration: durationFormatted,
-        violations: violationCount // Pushing proctoring warnings to backend db
+        violations: totalViolations
       });
 
       // Clear draft save state on successful submission
@@ -143,7 +147,58 @@ const ExamEngine = () => {
       if (!isAuto) alert("Failed to submit test");
       setLoading(false);
     }
-  }, [answers, id, navigate, initialTimeLeft, timeLeft, violationCount]);
+  }, [answers, id, navigate, initialTimeLeft, timeLeft, violationCount, screenshotAttempts]);
+
+  // 🛡️ SCREENSHOT WARNING + AUTO SUBMIT ON NEXT SCREENSHOT
+  useEffect(() => {
+    const handleScreenshotAttempt = () => {
+      if (loading || !test) return;
+
+      setScreenshotAttempts(prev => {
+        const next = prev + 1;
+
+        if (next === 1) {
+          setWarningMessage('screenshot not allowed.test will submit on next screenshot');
+          return next;
+        }
+
+        setWarningMessage('Screenshot violation detected. Submitting test...');
+        setTimeout(() => {
+          handleSubmit(true);
+        }, 300);
+
+        return next;
+      });
+    };
+
+    const handleKeyDown = (e) => {
+      const isPrintScreen = e.key === 'PrintScreen';
+      const isWindowsSnip = e.metaKey && e.shiftKey && (e.key === 'S' || e.key === 's');
+      const isMacScreenshot = (e.metaKey && e.shiftKey && (e.key === '3' || e.key === '4'));
+
+      if (isPrintScreen || isWindowsSnip || isMacScreenshot) {
+        e.preventDefault();
+        handleScreenshotAttempt();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [loading, test, handleSubmit]);
+
+  // Auto-hide warning after a few seconds
+  useEffect(() => {
+    if (!warningMessage) return;
+
+    const timer = setTimeout(() => {
+      setWarningMessage('');
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [warningMessage]);
 
   // 🛡️ PROCTORING (Window switcher anti-cheating checks)
   useEffect(() => {
@@ -251,6 +306,11 @@ const ExamEngine = () => {
 
   return (
     <div className={`exam-engine-layout ${interfaceClass}`}>
+      {warningMessage && (
+        <div className="screenshot-warning-popup">
+          {warningMessage}
+        </div>
+      )}
 
       {/* ====================================================
           TCS INTERFACE STYLE RENDERING
