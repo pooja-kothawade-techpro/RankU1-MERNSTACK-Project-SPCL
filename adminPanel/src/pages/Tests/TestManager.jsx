@@ -278,7 +278,7 @@ const TestManager = () => {
                           {t.teststatus}
                         </span>
                         <span style={{ fontSize: '0.75rem', background: 'rgba(59, 130, 246, 0.1)', padding: '2px 8px', borderRadius: '4px', color: '#3b82f6', fontWeight: 600 }}>
-                          ❓ Questions: {t.questionCount ?? 0}
+                          No.of Q: {t.questionCount ?? 0}
                         </span>
                         <span style={{ fontSize: '0.75rem', background: 'rgba(168, 85, 247, 0.12)', padding: '2px 8px', borderRadius: '4px', color: '#c084fc', fontWeight: 600 }}>
                           🎯 Limit: {t.questionsLimit}
