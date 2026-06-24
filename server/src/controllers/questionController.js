@@ -1,3 +1,102 @@
+import Question from "../models/questionModel.js";
+import pdfParse from "pdf-parse-new";
+
+// @desc    Get all questions for a test
+// @route   GET /api/questions/test/:testId
+// @access  Private (Users & Admins)
+export const getQuestionsByTestId = async (req, res) => {
+  try {
+    const questions = await Question.find({ testId: req.params.testId });
+
+    const processedQuestions = questions.map((q) => {
+      const qObj = q.toObject();
+      if (req.user && req.user.role === "admin") {
+        return qObj;
+      }
+      delete qObj.correctOptionIndex;
+      return qObj;
+    });
+
+    res.json(processedQuestions);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Create a new question
+// @route   POST /api/questions
+// @access  Private/Admin
+export const createQuestion = async (req, res) => {
+  try {
+    const {
+      testId,
+      questionText,
+      options,
+      correctOptionIndex,
+      marks,
+      negativeMarks,
+      explanation,
+      subject
+    } = req.body;
+
+    const question = await Question.create({
+      testId,
+      questionText,
+      options,
+      correctOptionIndex,
+      marks,
+      negativeMarks,
+      explanation,
+      subject
+    });
+
+    res.status(201).json(question);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Update a question
+// @route   PUT /api/questions/:id
+// @access  Private/Admin
+export const updateQuestion = async (req, res) => {
+  try {
+    const question = await Question.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true
+    });
+
+    if (!question) {
+      return res.status(404).json({ message: "Question not found" });
+    }
+
+    res.json(question);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Delete a question
+// @route   DELETE /api/questions/:id
+// @access  Private/Admin
+export const deleteQuestion = async (req, res) => {
+  try {
+    const question = await Question.findById(req.params.id);
+
+    if (!question) {
+      return res.status(404).json({ message: "Question not found" });
+    }
+
+    await question.deleteOne();
+    res.json({ message: "Question removed" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Import questions from a PDF file
+// @route   POST /api/questions/import-pdf/:testId
+// @access  Private/Admin
 export const importQuestionsFromPdf = async (req, res) => {
   try {
     const { testId } = req.params;
@@ -10,116 +109,81 @@ export const importQuestionsFromPdf = async (req, res) => {
     }
 
     const pdfData = await pdfParse(req.file.buffer);
-    const text = pdfData.text || "";
-
-    const lines = text
-      .split("\n")
-      .map((line) => line.replace(/\s+/g, " ").trim())
-      .filter(Boolean);
+    const text = pdfData.text;
 
     const parsedQuestions = [];
-    let current = null;
-    let explanationBuffer = [];
+    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
 
-    const pushCurrentQuestion = () => {
-      if (
-        current &&
-        current.questionText &&
-        Array.isArray(current.options) &&
-        current.options.filter(Boolean).length >= 2
-      ) {
-        current.explanation = explanationBuffer.join(" ").trim();
+    let i = 0;
+    while (i < lines.length) {
+      const qMatch = lines[i].match(/^(?:Q\.?\s*)?([0-9]+)[.)\s]\s*(.+)/);
+      if (!qMatch) {
+        i++;
+        continue;
+      }
+
+      const questionText = qMatch[2].trim();
+      const options = [];
+      let correctOptionIndex = 0;
+      let explanation = "";
+
+      i++;
+
+      while (i < lines.length) {
+        const matches = [...lines[i].matchAll(/(?:^|[\s(])([A-Da-d])([.)])\s*(.*?)(?=\s*(?:(?:^|[\s(])[A-Da-d][.)]|$))/gi)];
+        if (matches.length > 0) {
+          matches.forEach((m) => {
+            options.push(m[3].trim());
+          });
+          i++;
+        } else {
+          break;
+        }
+      }
+
+      if (i < lines.length) {
+        const ansMatch = lines[i].match(/^(?:Ans(?:wer)?|Correct(?:\s+Answer)?)[:\s]+([A-Da-d1-4])/i);
+        if (ansMatch) {
+          const ansVal = ansMatch[1].toUpperCase();
+          if (["A", "B", "C", "D"].includes(ansVal)) {
+            correctOptionIndex = ["A", "B", "C", "D"].indexOf(ansVal);
+          } else {
+            correctOptionIndex = Math.min(Number(ansVal) - 1, 3);
+          }
+          i++;
+        }
+      }
+
+      if (i < lines.length) {
+        const expMatch = lines[i].match(/^(?:Explanation|Reason|Solution)[:\s]+(.+)/i);
+        if (expMatch) {
+          explanation = expMatch[1].trim();
+          i++;
+        }
+      }
+
+      if (questionText && options.length >= 2) {
         parsedQuestions.push({
           testId,
-          questionText: current.questionText,
-          options: current.options.slice(0, 4),
-          correctOptionIndex:
-            typeof current.correctOptionIndex === "number"
-              ? current.correctOptionIndex
-              : 0,
+          questionText,
+          options: options.slice(0, 4),
+          correctOptionIndex,
           marks,
           negativeMarks,
           subject,
-          explanation: current.explanation || ""
+          explanation
         });
       }
-
-      current = null;
-      explanationBuffer = [];
-    };
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-
-      // New question: 1) Question text / 1. Question text / Q1) Question text / Q1. Question text
-      const questionMatch = line.match(/^(?:Q\s*)?(\d+)[.)]\s+(.+)/i);
-      if (questionMatch) {
-        pushCurrentQuestion();
-        current = {
-          questionText: questionMatch[2].trim(),
-          options: [],
-          correctOptionIndex: null,
-          explanation: ""
-        };
-        continue;
-      }
-
-      if (!current) {
-        continue;
-      }
-
-      // Ignore stray numbering lines like "1." between question and options
-      if (/^\d+[.)]$/.test(line)) {
-        continue;
-      }
-
-      // Option line: A. text / A) text / (A) text
-      const optionMatch = line.match(/^\(?([A-D])\)?[.)]\s+(.+)$/i);
-      if (optionMatch) {
-        current.options.push(optionMatch[2].trim());
-        continue;
-      }
-
-      // Answer line: Answer: B / Ans: A / Correct Answer: C / Answer: B (Indian Bank)
-      const answerMatch = line.match(/^(?:Ans(?:wer)?|Correct(?:\s+Answer)?)\s*[:\-]?\s*([A-D1-4])/i);
-      if (answerMatch) {
-        const ans = answerMatch[1].toUpperCase();
-        if (["A", "B", "C", "D"].includes(ans)) {
-          current.correctOptionIndex = ["A", "B", "C", "D"].indexOf(ans);
-        } else {
-          current.correctOptionIndex = Math.max(0, Math.min(3, Number(ans) - 1));
-        }
-        continue;
-      }
-
-      // Explicit explanation line
-      const explicitExplanationMatch = line.match(/^(?:Explanation|Reason|Solution)\s*[:\-]?\s*(.*)$/i);
-      if (explicitExplanationMatch) {
-        const value = explicitExplanationMatch[1]?.trim();
-        if (value) explanationBuffer.push(value);
-        continue;
-      }
-
-      // After options/answer: treat remaining text as explanation until next question
-      if (current.options.length > 0) {
-        explanationBuffer.push(line);
-      } else {
-        // If PDF split the question into multiple lines before options
-        current.questionText = `${current.questionText} ${line}`.trim();
-      }
     }
-
-    pushCurrentQuestion();
 
     if (parsedQuestions.length === 0) {
       return res.status(422).json({
         message:
-          "No valid questions found in the PDF. Supported formats include: 1) Question, A. Option, B. Option, Answer: B"
+          "No valid questions found in the PDF. Please ensure questions follow the supported format: Q1. Question\nA) Option1\nB) Option2\nAns: A"
       });
     }
 
     const inserted = await Question.insertMany(parsedQuestions);
-
     res.status(201).json({
       message: `Successfully imported ${inserted.length} questions`,
       count: inserted.length,
@@ -127,6 +191,29 @@ export const importQuestionsFromPdf = async (req, res) => {
     });
   } catch (error) {
     console.error("PDF import error:", error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Bulk update all questions in a test
+// @route   PUT /api/questions/test/:testId/bulk
+// @access  Private/Admin
+export const bulkUpdateQuestions = async (req, res) => {
+  try {
+    const { testId } = req.params;
+    const { subject, marks, negativeMarks } = req.body;
+
+    const updateData = {};
+    if (subject) updateData.subject = subject;
+    if (marks !== undefined) updateData.marks = Number(marks);
+    if (negativeMarks !== undefined) updateData.negativeMarks = Number(negativeMarks);
+
+    const result = await Question.updateMany({ testId }, updateData);
+    res.json({
+      message: `Successfully updated all ${result.modifiedCount} questions in this test.`,
+      count: result.modifiedCount
+    });
+  } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
