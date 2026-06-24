@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { registerUser, requestLoginOtp, loginWithOtp } from "../../services/authService";
+import {
+  registerUser,
+  verifyRegistrationOtp,
+  resendRegistrationOtp
+} from "../../services/authService";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import "./Register.css";
@@ -9,8 +13,7 @@ const Register = () => {
   const [email, setEmail] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [password, setPassword] = useState("");
-  
-  // OTP States
+
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
   const [otpIdentifier, setOtpIdentifier] = useState("");
@@ -30,26 +33,22 @@ const Register = () => {
     try {
       setLoading(true);
 
-      // Register the user record in database
-      await registerUser({
+      const response = await registerUser({
         name,
         email,
         mobileNumber,
         password
       });
 
-      // Send verification OTP using email/SMTP
-      const res = await requestLoginOtp(email);
       setOtpIdentifier(email);
-      alert(`Registration successful! ${res.message || "A verification code has been sent to your email."}`);
       setOtpSent(true);
-
+      alert(
+        response.message ||
+          "Registration successful. Please verify OTP before logging in."
+      );
     } catch (error) {
       console.error(error);
-      alert(
-        error?.response?.data?.message ||
-        "Registration failed"
-      );
+      alert(error?.response?.data?.message || "Registration failed");
     } finally {
       setLoading(false);
     }
@@ -57,21 +56,26 @@ const Register = () => {
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    if (!otp) return alert("Please enter the verification code");
+
+    if (!otp) {
+      alert("Please enter the verification code");
+      return;
+    }
 
     try {
       setLoading(true);
-      const response = await loginWithOtp({ identifier: otpIdentifier, otp });
-      
-      alert("Account verified & logged in successfully!");
+
+      const response = await verifyRegistrationOtp({
+        identifier: otpIdentifier,
+        otp
+      });
+
+      alert("Account verified and logged in successfully!");
       login(response.user, response.token);
       navigate("/dashboard");
     } catch (error) {
       console.error(error);
-      alert(
-        error?.response?.data?.message ||
-        "Invalid or expired OTP"
-      );
+      alert(error?.response?.data?.message || "Invalid or expired OTP");
     } finally {
       setLoading(false);
     }
@@ -80,14 +84,11 @@ const Register = () => {
   const handleResendOtp = async () => {
     try {
       setLoading(true);
-      const res = await requestLoginOtp(otpIdentifier);
-      alert(res.message || "A new verification code has been sent to your email.");
+      const response = await resendRegistrationOtp(otpIdentifier);
+      alert(response.message || "A new verification code has been sent.");
     } catch (error) {
       console.error(error);
-      alert(
-        error?.response?.data?.message ||
-        "Failed to resend code"
-      );
+      alert(error?.response?.data?.message || "Failed to resend code");
     } finally {
       setLoading(false);
     }
@@ -101,15 +102,22 @@ const Register = () => {
         </h2>
 
         <p className="registerSubtitle">
-          {otpSent 
-            ? "Enter the verification code sent to your email to log in" 
-            : "Join RankU1 and start your preparation"
-          }
+          {otpSent
+            ? "Enter the verification code sent to your email to activate your account"
+            : "Join RankU1 and start your preparation"}
         </p>
 
         {otpSent ? (
           <form onSubmit={handleVerifyOtp} className="registerForm">
-            <p style={{ textAlign: "center", fontSize: "0.85rem", color: "#64748b", marginBottom: "20px", lineHeight: "1.4" }}>
+            <p
+              style={{
+                textAlign: "center",
+                fontSize: "0.85rem",
+                color: "#64748b",
+                marginBottom: "20px",
+                lineHeight: "1.4"
+              }}
+            >
               We sent a 6-digit verification code to <br />
               <strong style={{ color: "#1e293b" }}>{otpIdentifier}</strong>
             </p>
@@ -128,19 +136,41 @@ const Register = () => {
               {loading ? "Verifying..." : "Verify & Complete Registration"}
             </button>
 
-            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "15px", width: "100%" }}>
-              <button 
-                type="button" 
-                onClick={handleResendOtp} 
-                disabled={loading} 
-                style={{ background: "transparent", border: "none", color: "#4f46e5", cursor: "pointer", textDecoration: "underline", fontSize: "0.85rem" }}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginTop: "15px",
+                width: "100%"
+              }}
+            >
+              <button
+                type="button"
+                onClick={handleResendOtp}
+                disabled={loading}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: "#4f46e5",
+                  cursor: "pointer",
+                  textDecoration: "underline",
+                  fontSize: "0.85rem"
+                }}
               >
                 Resend Code
               </button>
-              <button 
-                type="button" 
-                onClick={() => setOtpSent(false)} 
-                style={{ background: "transparent", border: "none", color: "#64748b", cursor: "pointer", textDecoration: "underline", fontSize: "0.85rem" }}
+
+              <button
+                type="button"
+                onClick={() => setOtpSent(false)}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  color: "#64748b",
+                  cursor: "pointer",
+                  textDecoration: "underline",
+                  fontSize: "0.85rem"
+                }}
               >
                 Go Back
               </button>

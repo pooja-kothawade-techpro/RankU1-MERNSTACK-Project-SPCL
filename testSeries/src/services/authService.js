@@ -10,6 +10,16 @@ export const registerUser = async (data) => {
   return response.data;
 };
 
+export const verifyRegistrationOtp = async (data) => {
+  const response = await api.post("/auth/register/verify-otp", data);
+  return response.data;
+};
+
+export const resendRegistrationOtp = async (identifier) => {
+  const response = await api.post("/auth/register/resend-otp", { identifier });
+  return response.data;
+};
+
 export const requestLoginOtp = async (identifier) => {
   const response = await api.post("/auth/login-otp/request", { identifier });
   return response.data;

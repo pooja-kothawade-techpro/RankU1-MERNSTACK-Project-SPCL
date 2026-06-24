@@ -1,10 +1,9 @@
-//authservice.js
 import User from "../models/userModel.js";
 
 export const registerService = async (name, email, password, mobileNumber) => {
+  const normalizedEmail = email.toLowerCase().trim();
 
-  const userExists = await User.findOne({ email });
-
+  const userExists = await User.findOne({ email: normalizedEmail });
   if (userExists) {
     throw new Error("User already exists");
   }
@@ -16,31 +15,30 @@ export const registerService = async (name, email, password, mobileNumber) => {
     }
   }
 
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
   const user = await User.create({
     name,
-    email,
+    email: normalizedEmail,
     password,
-    mobileNumber
+    mobileNumber,
+    isVerified: false,
+    verificationOtp: otp,
+    verificationOtpExpire: Date.now() + 10 * 60 * 1000
   });
 
   return user;
-
 };
 
-
 export const loginService = async (identifier, password) => {
-
   if (!identifier) {
     throw new Error("Please provide email or mobile number");
   }
 
   const isEmail = identifier.includes("@");
-  let query = {};
-  if (isEmail) {
-    query.email = identifier.toLowerCase().trim();
-  } else {
-    query.mobileNumber = identifier.trim();
-  }
+  const query = isEmail
+    ? { email: identifier.toLowerCase().trim() }
+    : { mobileNumber: identifier.trim() };
 
   const user = await User.findOne(query);
 
@@ -48,12 +46,14 @@ export const loginService = async (identifier, password) => {
     throw new Error("User not found");
   }
 
-  const isMatch = await user.matchPassword(password);
+  if (!user.isVerified) {
+    throw new Error("Please verify your OTP before logging in");
+  }
 
+  const isMatch = await user.matchPassword(password);
   if (!isMatch) {
     throw new Error("Invalid password");
   }
 
   return user;
-
 };

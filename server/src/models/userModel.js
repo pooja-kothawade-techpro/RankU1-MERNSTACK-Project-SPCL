@@ -22,34 +22,49 @@ const userSchema = new mongoose.Schema(
       required: [true, "Password is required"],
       minlength: 6
     },
+
     mobileNumber: {
       type: String,
       unique: true,
-      sparse: true,
+      sparse: true
     },
+
+    isVerified: {
+      type: Boolean,
+      default: false
+    },
+
+    verificationOtp: String,
+    verificationOtpExpire: Date,
     resetOtp: String,
     resetOtpExpire: Date,
+
     role: {
       type: String,
       enum: ["user", "admin"],
       default: "user"
     },
+
     referralCode: {
       type: String,
       unique: true
     },
+
     referredBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User"
     },
+
     profilePicture: {
       type: String,
       default: ""
     },
+
     rewardPoints: {
       type: Number,
       default: 0
     },
+
     plan: {
       name: String,
       price: Number,
@@ -63,11 +78,7 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-
-// 🔐 Hash password before saving
 userSchema.pre("save", async function () {
-
-  // If password not modified, skip hashing
   if (!this.isModified("password")) {
     if (!this.referralCode) {
       this.referralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -81,17 +92,11 @@ userSchema.pre("save", async function () {
   if (!this.referralCode) {
     this.referralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
   }
-
 });
 
-
-// 🔑 Compare password
 userSchema.methods.matchPassword = async function (enteredPassword) {
-
   return await bcrypt.compare(enteredPassword, this.password);
-
 };
-
 
 const User = mongoose.model("User", userSchema);
 
