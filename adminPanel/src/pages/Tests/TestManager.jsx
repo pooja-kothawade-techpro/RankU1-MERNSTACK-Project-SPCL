@@ -278,6 +278,9 @@ const TestManager = () => {
                           {t.teststatus}
                         </span>
                         <span style={{ fontSize: '0.75rem', background: 'rgba(59, 130, 246, 0.1)', padding: '2px 8px', borderRadius: '4px', color: '#3b82f6', fontWeight: 600 }}>
+                          ❓ Questions: {t.questionCount ?? 0}
+                        </span>
+                        <span style={{ fontSize: '0.75rem', background: 'rgba(168, 85, 247, 0.12)', padding: '2px 8px', borderRadius: '4px', color: '#c084fc', fontWeight: 600 }}>
                           🎯 Limit: {t.questionsLimit}
                         </span>
                       </div>
@@ -331,39 +334,39 @@ const TestManager = () => {
               </div>
             </div>
 
-<div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-  <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Test Title</label>
-  <input
-    type="text"
-    placeholder="Enter test title, e.g. MPSC Combine Group A Test 03"
-    value={formData.testTitle}
-    onChange={(e) => handleChange('testTitle', e.target.value)}
-    required
-  />
-  {availableTitles.length > 0 && (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.2rem' }}>
-      {availableTitles.map((title) => (
-        <button
-          key={title}
-          type="button"
-          className="btn-outline"
-          style={{
-            padding: '0.25rem 0.6rem',
-            fontSize: '0.75rem',
-            borderRadius: '6px',
-            height: 'auto',
-            background: formData.testTitle === title ? 'rgba(250, 204, 21, 0.08)' : 'transparent',
-            borderColor: formData.testTitle === title ? 'var(--primary)' : 'var(--border-color)',
-            color: formData.testTitle === title ? 'var(--primary)' : 'var(--text-muted)',
-          }}
-          onClick={() => handleChange('testTitle', title)}
-        >
-          {title}
-        </button>
-      ))}
-    </div>
-  )}
-</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+              <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Test Title</label>
+              <input
+                type="text"
+                placeholder="Enter test title, e.g. MPSC Combine Group A Test 03"
+                value={formData.testTitle}
+                onChange={(e) => handleChange('testTitle', e.target.value)}
+                required
+              />
+              {availableTitles.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.2rem' }}>
+                  {availableTitles.map((title) => (
+                    <button
+                      key={title}
+                      type="button"
+                      className="btn-outline"
+                      style={{
+                        padding: '0.25rem 0.6rem',
+                        fontSize: '0.75rem',
+                        borderRadius: '6px',
+                        height: 'auto',
+                        background: formData.testTitle === title ? 'rgba(250, 204, 21, 0.08)' : 'transparent',
+                        borderColor: formData.testTitle === title ? 'var(--primary)' : 'var(--border-color)',
+                        color: formData.testTitle === title ? 'var(--primary)' : 'var(--text-muted)',
+                      }}
+                      onClick={() => handleChange('testTitle', title)}
+                    >
+                      {title}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div className="grid-2col-equal" style={{ gap: '1rem' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
@@ -494,7 +497,6 @@ const TestManager = () => {
               />
             </div>
 
-           
             <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
               <button type="submit" className="btn-primary" style={{ flex: 1, padding: '0.8rem', justifyContent: 'center', fontSize: '1rem', borderRadius: '8px' }}>
                 {editingTest ? '💾 Save Changes' : '🚀 Add Test to Database'}
