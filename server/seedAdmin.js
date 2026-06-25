@@ -27,7 +27,7 @@ const seedAdmin = async () => {
       email: adminEmail,
       password: "adminPassword123!",
       role: "admin",
-      mobileNumber: "7058293263" ,
+      mobileNumber: "9373708692" ,
        isVerified: true
     });
 
