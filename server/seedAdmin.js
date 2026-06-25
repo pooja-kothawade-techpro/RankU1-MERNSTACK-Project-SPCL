@@ -15,7 +15,8 @@ const seedAdmin = async () => {
     const existingUser = await User.findOne({ mobileNumber: "7058293263" });
     if (existingUser) {
       console.log("User found! Updating role to admin...");
-      existingUser.role = "admin"; // Ensure they are admin
+      existingUser.role = "admin"; 
+      existingUser.isVerified = true; 
       await existingUser.save();
       console.log("User role updated successfully to admin!");
       process.exit(0);
@@ -26,7 +27,8 @@ const seedAdmin = async () => {
       email: adminEmail,
       password: "adminPassword123!",
       role: "admin",
-      mobileNumber: "7058293263" // <-- Add the new mobile number here
+      mobileNumber: "7058293263" ,
+       isVerified: true
     });
 
     console.log("Admin user created successfully!");
