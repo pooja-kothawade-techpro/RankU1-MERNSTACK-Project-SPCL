@@ -46,7 +46,8 @@ export const loginService = async (identifier, password) => {
     throw new Error("User not found");
   }
 
-  if (!user.isVerified) {
+  // Allow admin users to login without verification
+  if (!user.isVerified && user.role !== 'admin') {
     throw new Error("Please verify your OTP before logging in");
   }
 

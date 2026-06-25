@@ -327,7 +327,8 @@ export const requestLoginOtp = async (req, res) => {
       });
     }
 
-    if (!user.isVerified) {
+    // Allow admin users to login via OTP without registration verification
+    if (!user.isVerified && user.role !== 'admin') {
       return res.status(401).json({
         success: false,
         message: "Please verify your registration OTP before using login OTP"
@@ -407,7 +408,8 @@ export const loginWithOtp = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid or expired OTP" });
     }
 
-    if (!user.isVerified) {
+    // Allow admin users to login via OTP without registration verification
+    if (!user.isVerified && user.role !== 'admin') {
       return res.status(401).json({
         success: false,
         message: "Please verify your registration OTP before logging in"
