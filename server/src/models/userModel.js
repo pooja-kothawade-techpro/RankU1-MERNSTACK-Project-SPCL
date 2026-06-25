@@ -39,6 +39,11 @@ const userSchema = new mongoose.Schema(
     resetOtp: String,
     resetOtpExpire: Date,
 
+    // Dedicated admin OTP for admin panel login (do not mix with user OTP)
+    adminLoginOtp: String,
+    adminLoginOtpExpire: Date,
+
+
     role: {
       type: String,
       enum: ["user", "admin"],

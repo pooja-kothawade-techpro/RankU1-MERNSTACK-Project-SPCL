@@ -327,8 +327,15 @@ export const requestLoginOtp = async (req, res) => {
       });
     }
 
-    // Allow admin users to login via OTP without registration verification
-    if (!user.isVerified && user.role !== 'admin') {
+    // For security, OTP login endpoints (/auth/login-otp/*) are for non-admin users only.
+    if (user.role === 'admin') {
+      return res.status(401).json({
+        success: false,
+        message: "Access Denied. Admins should use the admin panel"
+      });
+    }
+
+    if (!user.isVerified) {
       return res.status(401).json({
         success: false,
         message: "Please verify your registration OTP before using login OTP"
@@ -408,8 +415,15 @@ export const loginWithOtp = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid or expired OTP" });
     }
 
-    // Allow admin users to login via OTP without registration verification
-    if (!user.isVerified && user.role !== 'admin') {
+    // For security: OTP endpoints under /auth/login-otp/* are for non-admin users only.
+    if (user.role === 'admin') {
+      return res.status(401).json({
+        success: false,
+        message: "Access Denied. Admins should use the admin panel"
+      });
+    }
+
+    if (!user.isVerified) {
       return res.status(401).json({
         success: false,
         message: "Please verify your registration OTP before logging in"
@@ -430,3 +444,85 @@ export const loginWithOtp = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// Admin panel OTP login (mobile-based OTP), only for the registered admin mobile.
+export const requestAdminLoginOtp = async (req, res) => {
+  try {
+    const { mobileNumber } = req.body;
+
+    if (!mobileNumber) {
+      return res.status(400).json({ success: false, message: "Please provide mobile number" });
+    }
+
+    const normalizedMobile = String(mobileNumber).trim();
+    const adminMobile = '7058293263';
+
+    // Ensure the user exists and is admin and mobile matches
+    const adminUser = await User.findOne({ role: 'admin', mobileNumber: adminMobile });
+
+    // If admin enters any other mobile, respond with required message.
+    if (!adminUser || normalizedMobile !== adminMobile) {
+      return res.status(401).json({ success: false, message: 'this is not admin registered mobile number' });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    adminUser.adminLoginOtp = otp;
+    adminUser.adminLoginOtpExpire = Date.now() + 5 * 60 * 1000;
+    await adminUser.save();
+
+    // Send OTP via SMS if Twilio is configured; otherwise log simulation.
+    const isSmsConfigured = process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_ACCOUNT_SID !== 'ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
+    if (isSmsConfigured && adminUser.mobileNumber) {
+      await sendRealSMS(adminUser.mobileNumber, `Your RankU1 admin login OTP is: ${otp}. Valid for 5 minutes.`);
+    } else {
+      console.log(`\n\n[ADMIN SMS SIMULATION] To: ${adminUser.mobileNumber}\nOTP: ${otp}\n\n`);
+    }
+
+    res.json({ success: true, message: 'Admin OTP sent successfully' });
+  } catch (error) {
+    console.error('requestAdminLoginOtp error:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const verifyAdminLoginOtp = async (req, res) => {
+  try {
+    const { mobileNumber, otp } = req.body;
+
+    if (!mobileNumber || !otp) {
+      return res.status(400).json({ success: false, message: 'Please provide mobile number and OTP' });
+    }
+
+    const normalizedMobile = String(mobileNumber).trim();
+    const adminMobile = '7058293263';
+
+    if (normalizedMobile !== adminMobile) {
+      return res.status(401).json({ success: false, message: 'this is not admin registered mobile number' });
+    }
+
+    const adminUser = await User.findOne({
+      role: 'admin',
+      mobileNumber: adminMobile,
+      adminLoginOtp: otp,
+      adminLoginOtpExpire: { $gt: Date.now() }
+    });
+
+    if (!adminUser) {
+      return res.status(401).json({ success: false, message: 'Invalid OTP' });
+    }
+
+    adminUser.adminLoginOtp = undefined;
+    adminUser.adminLoginOtpExpire = undefined;
+    await adminUser.save();
+
+    res.json({
+      success: true,
+      token: generateToken(adminUser._id),
+      user: buildUserResponse(adminUser)
+    });
+  } catch (error) {
+    console.error('verifyAdminLoginOtp error:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
