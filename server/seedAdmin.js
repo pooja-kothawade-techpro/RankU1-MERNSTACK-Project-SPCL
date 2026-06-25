@@ -28,7 +28,7 @@ const seedAdmin = async () => {
     }
 
     // Check if user with mobile number exists
-    existingUser = await User.findOne({ mobileNumber: "9373708692" });
+    existingUser = await User.findOne({ mobileNumber: "7058293263" });
     if (existingUser) {
       console.log("User found with mobile number! Updating to admin...");
       existingUser.role = "admin";
@@ -48,7 +48,7 @@ const seedAdmin = async () => {
       email: adminEmail,
       password: adminPassword,
       role: "admin",
-      mobileNumber: "9373708692",
+      mobileNumber: "7058293263",
       isVerified: true
     });
 
