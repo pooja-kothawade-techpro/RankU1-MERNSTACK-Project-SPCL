@@ -24,7 +24,7 @@ const seedAdmin = async () => {
 
     const adminUser = await User.create({
       name: "Super Admin",
-      email: adminEmail,
+      email: "admin@ranku1.com",
       password: "adminPassword123!",
       role: "admin",
       mobileNumber: "9373708692" ,
