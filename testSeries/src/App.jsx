@@ -25,7 +25,13 @@ import InterfaceSelection from "./pages/ExamEngine/InterfaceSelection";
 import PreTestInstructions from "./pages/ExamEngine/PreTestInstructions";
 import ExamEngine from "./pages/ExamEngine/ExamEngine";
 import ResultReport from "./pages/ExamEngine/ResultReport";
+
+// DASHBOARD PAGES
 import Dashboard from "./pages/Dashboard/Dashboard";
+import Overview from "./pages/Dashboard/Overview";
+import Analytics from "./pages/Dashboard/Analytics";
+import Library from "./pages/Dashboard/Library";
+import SavedQuestions from "./pages/Dashboard/SavedQuestions";
 import InfoPage from "./pages/InfoPage/InfoPage";
 
 function App() {
@@ -52,7 +58,15 @@ function App() {
             <Route path="/updates" element={<Updates />} />
             <Route path="/plans" element={<Plans />} />
             <Route path="/rewards" element={<Rewards />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            
+            {/* Dashboard with nested routes */}
+            <Route path="/dashboard" element={<Dashboard />}>
+              <Route index element={<Overview />} />
+              <Route path="analytics" element={<Analytics />} />
+              <Route path="library" element={<Library />} />
+              <Route path="saved-questions" element={<SavedQuestions />} />
+            </Route>
+            
             <Route path="/info/:pageId" element={<InfoPage />} />
 
           </Route>
