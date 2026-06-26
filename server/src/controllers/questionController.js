@@ -122,12 +122,37 @@ export const importQuestionsFromPdf = async (req, res) => {
         continue;
       }
 
-      const questionText = qMatch[2].trim();
+      let questionText = qMatch[2].trim();
       const options = [];
       let correctOptionIndex = 0;
       let explanation = "";
 
       i++;
+
+      // Collect multi-line question text (lines that don't match option/answer patterns)
+      while (i < lines.length) {
+        const line = lines[i];
+        
+        // Check if this line is an option (A), B), etc.)
+        const isOption = /^(?:^|[\s(])([A-Da-d])([.)])\s*/i.test(line);
+        
+        // Check if this line is an answer
+        const isAnswer = /^(?:Ans(?:wer)?|Correct(?:\s+Answer)?)[:\s]+([A-Da-d1-4])/i.test(line);
+        
+        // Check if this line is an explanation
+        const isExplanation = /^(?:Explanation|Reason|Solution)[:\s]+/i.test(line);
+        
+        // Check if this line is a new question
+        const isNewQuestion = /^(?:Q\.?\s*)?([0-9]+)[.)\s]\s*.+/i.test(line);
+        
+        // If it's not an option, answer, explanation, or new question, it's part of the question text
+        if (!isOption && !isAnswer && !isExplanation && !isNewQuestion && line.length > 0) {
+          questionText += " " + line;
+          i++;
+        } else {
+          break;
+        }
+      }
 
       while (i < lines.length) {
         const matches = [...lines[i].matchAll(/(?:^|[\s(])([A-Da-d])([.)])\s*(.*?)(?=\s*(?:(?:^|[\s(])[A-Da-d][.)]|$))/gi)];
