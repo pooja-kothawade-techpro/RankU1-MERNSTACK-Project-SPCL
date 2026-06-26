@@ -9,6 +9,7 @@ const ResultReport = () => {
   const navigate = useNavigate();
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
+  const pdfRootRef = useRef(null);
 
   useEffect(() => {
     const fetchResult = async () => {
@@ -63,8 +64,6 @@ const ResultReport = () => {
     { label: '80-90%', height: '20%', users: '5% of users' },
     { label: '90-100%', height: '10%', users: '2% of users' }
   ];
-
-  const pdfRootRef = useRef(null);
 
   const handleDownload = async () => {
     try {
