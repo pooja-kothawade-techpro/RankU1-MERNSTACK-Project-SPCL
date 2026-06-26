@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import './ResultReport.css';
+import { downloadResultAsPDF } from './ResultReportDownload';
 
 const ResultReport = () => {
   const { testId } = useParams();
@@ -63,8 +64,24 @@ const ResultReport = () => {
     { label: '90-100%', height: '10%', users: '2% of users' }
   ];
 
+  const pdfRootRef = useRef(null);
+
+  const handleDownload = async () => {
+    try {
+      if (!pdfRootRef.current) return;
+
+      const title = result?.testTitle || `Test-${testId}`;
+      const fileName = `${String(title).replace(/[^a-z0-9\-_ ]/gi, "").trim() || `Test-${testId}`} - Result.pdf`;
+
+      await downloadResultAsPDF({ rootEl: pdfRootRef.current, fileName });
+    } catch (e) {
+      console.error(e);
+      alert('Failed to generate/download report PDF');
+    }
+  };
+
   return (
-    <div className="result-page-container">
+    <div className="result-page-container" ref={pdfRootRef}>
       
       <div className="res-header-actions">
         <div>
@@ -76,7 +93,7 @@ const ResultReport = () => {
             <p>Refer below for detailed performance analysis.</p>
           </div>
         </div>
-        <button className="res-download-btn">
+        <button className="res-download-btn" onClick={handleDownload}>
           &darr; DOWNLOAD REPORT
         </button>
       </div>
