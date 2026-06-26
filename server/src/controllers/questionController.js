@@ -184,6 +184,36 @@ export const importQuestionsFromPdf = async (req, res) => {
         if (expMatch) {
           explanation = expMatch[1].trim();
           i++;
+          
+          // Collect multi-line explanation
+          while (i < lines.length) {
+            const line = lines[i];
+            const isNewQuestion = /^(?:Q\.?\s*)?([0-9]+)[.)\s]\s*.+/i.test(line);
+            const isOption = /^(?:^|[\s(])([A-Da-d])([.)])\s*/i.test(line);
+            const isAnswer = /^(?:Ans(?:wer)?|Correct(?:\s+Answer)?)[:\s]+([A-Da-d1-4])/i.test(line);
+            
+            // Stop if we hit a new question, option, or answer
+            if (isNewQuestion || isOption || isAnswer) {
+              break;
+            }
+            
+            // Add line to explanation if it's not empty
+            if (line.length > 0) {
+              explanation += " " + line;
+              i++;
+            } else {
+              // Empty line might mark end of explanation
+              // Check if next line is a new question
+              if (i + 1 < lines.length) {
+                const nextLine = lines[i + 1];
+                const isNextNewQuestion = /^(?:Q\.?\s*)?([0-9]+)[.)\s]\s*.+/i.test(nextLine);
+                if (isNextNewQuestion) {
+                  break;
+                }
+              }
+              i++;
+            }
+          }
         }
       }
 
