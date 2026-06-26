@@ -26,9 +26,9 @@ export default function Hero() {
 
         <div className={styles.buttons}>
 
-          <button className={styles.primaryBtn}>
+          <a href="https://ranku1testseries-git-main-pooja-kothawade-projects.vercel.app/test-series" className={styles.primaryBtn} style={{ textDecoration: 'none' }}>
             Explore Test Series →
-          </button>
+          </a>
 
           <a href="https://play.google.com/store" target="_blank" rel="noopener noreferrer" className={styles.secondaryBtn} style={{ textDecoration: 'none' }}>
             Google Play
