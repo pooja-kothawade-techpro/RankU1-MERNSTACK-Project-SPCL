@@ -61,10 +61,10 @@ function App() {
             
             {/* Dashboard with nested routes */}
             <Route path="/dashboard" element={<Dashboard />}>
-              <Route index element={<Overview />} />
+              {/* <Route index element={<Overview />} />
               <Route path="analytics" element={<Analytics />} />
-              <Route path="library" element={<Library />} />
-              <Route path="saved-questions" element={<SavedQuestions />} />
+             <Route path="library" element={<Library />} />
+             <Route path="saved-questions" element={<SavedQuestions />} /> */}
             </Route>
             
             <Route path="/info/:pageId" element={<InfoPage />} />
