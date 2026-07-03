@@ -30,8 +30,8 @@ import ResultReport from "./pages/ExamEngine/ResultReport";
 import Dashboard from "./pages/Dashboard/Dashboard";
 //import Overview from "./pages/Dashboard/Overview";
 //import Analytics from "./pages/Dashboard/Analytics";
-import Library from "./pages/Dashboard/Library";
-import SavedQuestions from "./pages/Dashboard/SavedQuestions";
+//import Library from "./pages/Dashboard/Library";
+//import SavedQuestions from "./pages/Dashboard/SavedQuestions";
 import InfoPage from "./pages/InfoPage/InfoPage";
 
 function App() {
