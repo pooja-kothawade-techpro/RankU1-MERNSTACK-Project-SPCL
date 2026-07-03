@@ -22,7 +22,7 @@ const Login = () => {
   const location = useLocation();
   const { login } = useAuth();
   
-  const from = location.state?.from || "/dashboard";
+  const from = location.state?.from || "/";
 
   const handleEmailLogin = async (e) => {
     e.preventDefault();
