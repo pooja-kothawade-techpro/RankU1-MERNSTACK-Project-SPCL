@@ -180,6 +180,7 @@ function Exams() {
               {filteredExams.map(function (exam) {
                 const firstLetter = exam.name ? exam.name.charAt(0) : '?';
                 const isSelected = selectedExam && selectedExam._id === exam._id;
+                const hasValidImage = exam.image && exam.image !== 'undefined';
 
                 return (
                   <div
@@ -190,7 +191,7 @@ function Exams() {
                     }}
                   >
                     <div className="exam-item-icon-circle">
-                      {exam.image ? (
+                      {hasValidImage ? (
                         <img
                           src={exam.image.startsWith('http') ? exam.image : api.defaults.baseURL + exam.image}
                           alt={exam.name}
