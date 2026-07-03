@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 
+const getUploadUrl = (path) =>
+  path.startsWith('http') ? path : `${api.defaults.baseURL.replace(/\/api$/, '')}${path}`;
+
 const CourseManager = () => {
   const [courses, setCourses] = useState([]);
   
@@ -176,7 +179,7 @@ const CourseManager = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, paddingRight: '1rem' }}>
                   {course.image ? (
                     <img 
-                      src={course.image.startsWith('http') ? course.image : `  ${course.image}`} 
+                      src={getUploadUrl(course.image)} 
                       alt={course.title} 
                       style={{ width: '64px', height: '64px', borderRadius: '10px', objectFit: 'cover', background: 'var(--bg-input)' }} 
                     />

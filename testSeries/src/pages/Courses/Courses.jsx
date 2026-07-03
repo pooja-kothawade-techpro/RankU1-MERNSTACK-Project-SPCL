@@ -497,6 +497,7 @@ const Courses = () => {
             const imageUrl = hasImage
               ? (course.image.startsWith("http") ? course.image : api.defaults.baseURL + course.image)
               : "";
+            const cardFallbackImage = "https://pixabay.com/get/g4cc9f7608d18955ca59c9dcba7bb0b98f60c0e74b19351d13dbdee8dfe29eb79e31e9d515e71b8b3f60f1daa4a143cfc_1920.png";
 
             return (
               <div key={course._id || course.id} className="course-card">
@@ -516,6 +517,13 @@ const Courses = () => {
                 </div>
 
                 <div className="course-card-body">
+                  <div className="course-card-body-image">
+                    <img
+                      src={hasImage ? imageUrl : cardFallbackImage}
+                      alt={course.title}
+                      className="course-card-body-img"
+                    />
+                  </div>
                   <h3 className="course-title">{course.title}</h3>
                   <p className="course-subtitle">{course.subtitle}</p>
 

@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 
+const getUploadUrl = (path) =>
+  path.startsWith('http') ? path : `${api.defaults.baseURL.replace(/\/api$/, '')}${path}`;
+
 const ExamManager = () => {
   const [exams, setExams] = useState([]);
 
@@ -156,7 +159,7 @@ const ExamManager = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, paddingRight: '1rem' }}>
                   {exam.image ? (
                     <img
-                      src={exam.image.startsWith('http') ? exam.image : `${api.defaults.baseURL}${exam.image}`}
+                      src={getUploadUrl(exam.image)}
                       alt={exam.name}
                       style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', background: 'var(--bg-input)' }}
                     />
