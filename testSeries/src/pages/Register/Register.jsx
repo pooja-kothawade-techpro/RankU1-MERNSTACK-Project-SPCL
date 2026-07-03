@@ -44,7 +44,7 @@ const Register = () => {
       setOtpSent(true);
       alert(
         response.message ||
-          "Registration successful. Please verify OTP before logging in."
+          "Registration initiated. Please verify OTP to complete registration."
       );
     } catch (error) {
       console.error(error);
@@ -70,9 +70,8 @@ const Register = () => {
         otp
       });
 
-      alert("Account verified and logged in successfully!");
-      login(response.user, response.token);
-      navigate("/dashboard");
+      alert("Registration successful! Please login with your credentials.");
+      navigate("/login");
     } catch (error) {
       console.error(error);
       alert(error?.response?.data?.message || "Invalid or expired OTP");

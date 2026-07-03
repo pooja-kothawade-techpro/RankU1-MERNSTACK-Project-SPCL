@@ -1,8 +1,9 @@
 import generateToken from "../utils/generateToken.js";
-import { registerService, loginService } from "../services/authService.js";
+import { loginService } from "../services/authService.js";
 import { sendRealEmail } from "../utils/emailService.js";
 import { sendRealSMS } from "../utils/smsService.js";
 import User from "../models/userModel.js";
+import tempRegistrationStore from "../utils/tempRegistration.js";
 
 const buildUserResponse = (user) => ({
   id: user._id,
@@ -46,14 +47,42 @@ export const register = async (req, res) => {
   try {
     const { name, email, password, mobileNumber } = req.body;
 
-    const user = await registerService(name, email, password, mobileNumber);
+    const normalizedEmail = email.toLowerCase().trim();
 
-    await sendVerificationEmail(user, user.verificationOtp);
+    // Check if user already exists in database
+    const existingUser = await User.findOne({ email: normalizedEmail });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: "User with this email already exists"
+      });
+    }
+
+    // Check if there's a pending registration for this email
+    if (tempRegistrationStore.hasPendingRegistration(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "A verification code has already been sent to this email. Please verify or request a new code."
+      });
+    }
+
+    // Store registration data temporarily
+    const otp = tempRegistrationStore.storeRegistration(normalizedEmail, {
+      name,
+      email: normalizedEmail,
+      password,
+      mobileNumber
+    });
+
+    // Create a temporary user object for email sending
+    const tempUser = { name, email: normalizedEmail, verificationOtp: otp };
+    
+    await sendVerificationEmail(tempUser, otp);
 
     res.status(201).json({
       success: true,
-      message: "Registration successful. Please verify OTP before logging in.",
-      user: buildUserResponse(user)
+      message: "Registration initiated. Please verify OTP to complete registration.",
+      email: normalizedEmail
     });
   } catch (error) {
     console.log("ERROR OCCURRED:", error);
@@ -75,37 +104,47 @@ export const verifyRegistrationOtp = async (req, res) => {
     if (!identifier || !otp) {
       return res.status(400).json({
         success: false,
-        message: "Please provide email or mobile number and OTP"
+        message: "Please provide email and OTP"
       });
     }
 
-    const isEmailInput = identifier.includes("@");
-    const query = {
-      verificationOtp: otp,
-      verificationOtpExpire: { $gt: Date.now() },
-      ...(isEmailInput
-        ? { email: identifier.toLowerCase().trim() }
-        : { mobileNumber: identifier.trim() })
-    };
+    const normalizedEmail = identifier.toLowerCase().trim();
 
-    const user = await User.findOne(query);
+    // Verify OTP using temporary storage
+    const verificationResult = tempRegistrationStore.verifyOtp(normalizedEmail, otp);
 
-    if (!user) {
+    if (!verificationResult.success) {
       return res.status(400).json({
         success: false,
-        message: "Invalid or expired OTP"
+        message: verificationResult.message
       });
     }
 
-    user.isVerified = true;
-    user.verificationOtp = undefined;
-    user.verificationOtpExpire = undefined;
-    await user.save();
+    // OTP verified successfully - now create the user in database
+    const { name, email, password, mobileNumber } = verificationResult.data;
+
+    // Double-check user doesn't exist (in case of race condition)
+    const existingUser = await User.findOne({ email: normalizedEmail });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: "User already exists. Please login instead."
+      });
+    }
+
+    // Create the user
+    const user = await User.create({
+      name,
+      email: normalizedEmail,
+      password,
+      mobileNumber,
+      isVerified: true
+    });
 
     res.json({
       success: true,
-      token: generateToken(user._id),
-      user: buildUserResponse(user)
+      message: "Registration successful! Please login with your credentials.",
+      email: user.email
     });
   } catch (error) {
     console.error("verifyRegistrationOtp error:", error);
@@ -124,37 +163,30 @@ export const resendRegistrationOtp = async (req, res) => {
     if (!identifier) {
       return res.status(400).json({
         success: false,
-        message: "Please provide either Email or Mobile number"
+        message: "Please provide email"
       });
     }
 
-    const isEmailInput = identifier.includes("@");
-    const query = isEmailInput
-      ? { email: identifier.toLowerCase().trim() }
-      : { mobileNumber: identifier.trim() };
+    const normalizedEmail = identifier.toLowerCase().trim();
 
-    const user = await User.findOne(query);
+    // Check if there's a pending registration
+    const result = tempRegistrationStore.resendOtp(normalizedEmail);
 
-    if (!user) {
+    if (!result.success) {
       return res.status(404).json({
         success: false,
-        message: `User with this ${isEmailInput ? "email" : "mobile number"} not found`
+        message: result.message
       });
     }
 
-    if (user.isVerified) {
-      return res.status(400).json({
-        success: false,
-        message: "User is already verified"
-      });
-    }
-
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    user.verificationOtp = otp;
-    user.verificationOtpExpire = Date.now() + 10 * 60 * 1000;
-    await user.save();
-
-    await sendVerificationEmail(user, otp);
+    // Send OTP email
+    const tempUser = { 
+      name: "User", 
+      email: normalizedEmail, 
+      verificationOtp: result.otp 
+    };
+    
+    await sendVerificationEmail(tempUser, result.otp);
 
     res.json({
       success: true,
