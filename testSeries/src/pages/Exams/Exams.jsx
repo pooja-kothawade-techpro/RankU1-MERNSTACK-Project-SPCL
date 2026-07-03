@@ -24,6 +24,7 @@ function Exams() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedExam, setSelectedExam] = useState(null);
+  const [brokenImages, setBrokenImages] = useState({});
   const [loading, setLoading] = useState(true);
 
   const dynamicCategories = [
@@ -191,11 +192,16 @@ function Exams() {
                     }}
                   >
                     <div className="exam-item-icon-circle">
-                      {hasValidImage ? (
+                      {hasValidImage && !brokenImages[exam._id] ? (
                         <img
                           src={exam.image.startsWith('http') ? exam.image : api.defaults.baseURL + exam.image}
                           alt={exam.name}
                           className="exam-item-icon-img"
+                          onError={function () {
+                            setBrokenImages(function (prev) {
+                              return { ...prev, [exam._id]: true };
+                            });
+                          }}
                         />
                       ) : (
                         <span>{firstLetter}</span>
