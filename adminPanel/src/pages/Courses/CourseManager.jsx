@@ -5,6 +5,16 @@ import api from '../../services/api';
 const getUploadUrl = (path) =>
   path.startsWith('http') ? path : `${api.defaults.baseURL.replace(/\/api$/, '')}${path}`;
 
+// Helper function to get initials from course title
+const getInitials = (title) => {
+  if (!title) return '?';
+  const words = title.trim().split(/\s+/);
+  if (words.length === 1) {
+    return title.substring(0, 2).toUpperCase();
+  }
+  return (words[0][0] + words[1][0]).toUpperCase();
+};
+
 const CourseManager = () => {
   const [courses, setCourses] = useState([]);
   
@@ -199,13 +209,13 @@ const CourseManager = () => {
                         onError={handleImageError}
                         style={{ width: '64px', height: '64px', borderRadius: '10px', objectFit: 'cover', background: 'var(--bg-input)' }} 
                       />
-                      <div style={{ display: 'none', width: '64px', height: '64px', borderRadius: '10px', background: course.gradient || 'var(--bg-input)', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold', fontSize: '0.8rem', textAlign: 'center', padding: '4px' }}>
-                        {course.title}
+                      <div style={{ display: 'none', width: '64px', height: '64px', borderRadius: '10px', background: course.gradient || 'var(--bg-input)', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold', fontSize: '1.5rem' }}>
+                        {getInitials(course.title)}
                       </div>
                     </>
                   ) : (
-                    <div style={{ width: '64px', height: '64px', borderRadius: '10px', background: course.gradient || 'var(--bg-input)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold', fontSize: '0.8rem', textAlign: 'center', padding: '4px' }}>
-                      {course.title}
+                    <div style={{ width: '64px', height: '64px', borderRadius: '10px', background: course.gradient || 'var(--bg-input)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold', fontSize: '1.5rem' }}>
+                      {getInitials(course.title)}
                     </div>
                   )}
                   <div style={{ flex: 1 }}>
