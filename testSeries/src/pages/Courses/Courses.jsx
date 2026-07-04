@@ -501,16 +501,13 @@ const Courses = () => {
 
             return (
               <div key={course._id || course.id} className="course-card">
-                <div
-                  className="course-image-area"
-                >
+                <div className="course-image-area">
                   <div className="card-top-badges">
                     <span className={`badge-pricing ${course.type ? course.type.toLowerCase() : "paid"}`}>
                       {course.badgeText || (course.isFree ? "FREE" : "PAID")}
                     </span>
                     <span className="badge-category">{course.tagText || course.exam}</span>
                   </div>
-                  {!hasImage && <div className="course-image-title">{course.title}</div>}
                 </div>
 
                 <div className="course-card-body">
