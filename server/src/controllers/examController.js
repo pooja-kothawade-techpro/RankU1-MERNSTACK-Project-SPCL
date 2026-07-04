@@ -22,6 +22,11 @@ export const createExam = async (req, res, next) => {
         examData.image = `/uploads/${req.files.image[0].filename}`;
       }
     }
+    
+    // Handle image URL if no file uploaded
+    if (!examData.image && req.body.imageUrl && req.body.imageUrl.trim() !== '') {
+      examData.image = req.body.imageUrl.trim();
+    }
 
     const exam = new Exam(examData);
     const savedExam = await exam.save();
@@ -43,6 +48,11 @@ export const updateExam = async (req, res, next) => {
       if (req.files.image && req.files.image[0]) {
         examData.image = `/uploads/${req.files.image[0].filename}`;
       }
+    }
+    
+    // Handle image URL if no file uploaded
+    if (!examData.image && req.body.imageUrl && req.body.imageUrl.trim() !== '') {
+      examData.image = req.body.imageUrl.trim();
     }
 
     const exam = await Exam.findByIdAndUpdate(req.params.id, examData, { new: true });

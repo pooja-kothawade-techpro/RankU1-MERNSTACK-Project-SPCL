@@ -22,6 +22,7 @@ const CourseManager = () => {
   const [gradient, setGradient] = useState('linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%)');
   
   const [imageFile, setImageFile] = useState(null);
+  const [imageUrl, setImageUrl] = useState('');
   const [imageInputKey, setImageInputKey] = useState(0);
   const [editingCourse, setEditingCourse] = useState(null);
 
@@ -73,6 +74,8 @@ const CourseManager = () => {
       
       if (imageFile) {
         formData.append('image', imageFile);
+      } else if (imageUrl) {
+        formData.append('imageUrl', imageUrl);
       }
 
       if (editingCourse) {
@@ -103,6 +106,7 @@ const CourseManager = () => {
       setDuration('');
       setGradient('linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%)');
       setImageFile(null);
+      setImageUrl('');
       setImageInputKey(prev => prev + 1);
       fetchCourses();
     } catch (err) {
@@ -126,6 +130,7 @@ const CourseManager = () => {
     setDuration(course.duration || '');
     setGradient(course.gradient || 'linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%)');
     setImageFile(null);
+    setImageUrl(course.image || '');
     setImageInputKey(prev => prev + 1);
   };
 
@@ -144,6 +149,7 @@ const CourseManager = () => {
     setDuration('');
     setGradient('linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%)');
     setImageFile(null);
+    setImageUrl('');
     setImageInputKey(prev => prev + 1);
   };
 
@@ -258,6 +264,13 @@ const CourseManager = () => {
                 type="file" 
                 accept="image/*" 
                 onChange={e => setImageFile(e.target.files[0])}
+                style={{ padding: '0.5rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-main)' }}
+              />
+              <input 
+                type="url" 
+                placeholder="Or enter image URL (e.g. https://example.com/image.jpg)" 
+                value={imageUrl} 
+                onChange={e => setImageUrl(e.target.value)}
                 style={{ padding: '0.5rem', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: '8px', color: 'var(--text-main)' }}
               />
             </div>

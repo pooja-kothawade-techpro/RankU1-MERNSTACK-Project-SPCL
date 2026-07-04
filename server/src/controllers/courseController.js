@@ -18,8 +18,11 @@ export const createCourse = async (req, res, next) => {
     }
     courseData.isFree = courseData.isFree === 'true' || courseData.isFree === true;
 
+    // Handle image upload or URL
     if (req.file) {
       courseData.image = `/uploads/${req.file.filename}`;
+    } else if (req.body.imageUrl && req.body.imageUrl.trim() !== '') {
+      courseData.image = req.body.imageUrl.trim();
     }
 
     const course = new Course(courseData);
@@ -41,8 +44,11 @@ export const updateCourse = async (req, res, next) => {
       courseData.isFree = courseData.isFree === 'true' || courseData.isFree === true;
     }
 
+    // Handle image upload or URL
     if (req.file) {
       courseData.image = `/uploads/${req.file.filename}`;
+    } else if (req.body.imageUrl && req.body.imageUrl.trim() !== '') {
+      courseData.image = req.body.imageUrl.trim();
     }
 
     const course = await Course.findByIdAndUpdate(req.params.id, courseData, { new: true });
