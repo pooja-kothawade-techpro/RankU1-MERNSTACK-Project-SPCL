@@ -122,7 +122,7 @@ export const verifyRegistrationOtp = async (req, res) => {
     }
 
     // OTP verified successfully - now create the user in database
-    const { name, email, password, mobileNumber } = verificationResult.data;
+    const { name: userName, email: userEmail, password: userPassword, mobileNumber: userMobileNumber } = verificationResult.data;
 
     // Double-check user doesn't exist (in case of race condition)
     const existingUser = await User.findOne({ email: normalizedEmail });
@@ -135,10 +135,10 @@ export const verifyRegistrationOtp = async (req, res) => {
 
     // Create the user
     const user = await User.create({
-      name,
+      name: userName,
       email: normalizedEmail,
-      password,
-      mobileNumber,
+      password: userPassword,
+      mobileNumber: userMobileNumber,
       isVerified: true
     });
 
