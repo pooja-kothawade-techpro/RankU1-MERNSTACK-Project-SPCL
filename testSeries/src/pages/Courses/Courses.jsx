@@ -21,6 +21,16 @@ import {
   FaVideo
 } from "react-icons/fa";
 
+// Helper function to get initials from course title
+const getInitials = (title) => {
+  if (!title) return '?';
+  const words = title.trim().split(/\s+/);
+  if (words.length === 1) {
+    return title.substring(0, 2).toUpperCase();
+  }
+  return (words[0][0] + words[1][0]).toUpperCase();
+};
+
 // Structured mock data for course contents
 const mockCurriculum = {
   "IB PAID": {
@@ -497,26 +507,48 @@ const Courses = () => {
             const imageUrl = hasImage
               ? (course.image.startsWith("http") ? course.image : api.defaults.baseURL + course.image)
               : "";
-            const cardFallbackImage = "https://pixabay.com/get/g4cc9f7608d18955ca59c9dcba7bb0b98f60c0e74b19351d13dbdee8dfe29eb79e31e9d515e71b8b3f60f1daa4a143cfc_1920.png";
+            const initials = getInitials(course.title);
 
             return (
               <div key={course._id || course.id} className="course-card">
-                <div className="course-image-area">
+                <div
+                  className="course-image-area"
+                  style={{
+                    background: hasImage ? `url(${imageUrl}) center/cover no-repeat` : course.gradient
+                  }}
+                >
                   <div className="card-top-badges">
                     <span className={`badge-pricing ${course.type ? course.type.toLowerCase() : "paid"}`}>
                       {course.badgeText || (course.isFree ? "FREE" : "PAID")}
                     </span>
                     <span className="badge-category">{course.tagText || course.exam}</span>
                   </div>
+                  {!hasImage && <div className="course-image-title">{course.title}</div>}
                 </div>
 
                 <div className="course-card-body">
                   <div className="course-card-body-image">
-                    <img
-                      src={hasImage ? imageUrl : cardFallbackImage}
-                      alt={course.title}
-                      className="course-card-body-img"
-                    />
+                    {hasImage ? (
+                      <img
+                        src={imageUrl}
+                        alt={course.title}
+                        className="course-card-body-img"
+                      />
+                    ) : (
+                      <div style={{
+                        width: '100%',
+                        height: '100%',
+                        background: course.gradient || 'linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#fff',
+                        fontWeight: 'bold',
+                        fontSize: '2rem'
+                      }}>
+                        {initials}
+                      </div>
+                    )}
                   </div>
                   <h3 className="course-title">{course.title}</h3>
                   <p className="course-subtitle">{course.subtitle}</p>
@@ -548,7 +580,7 @@ const Courses = () => {
                       )}
                     </div>
                     <button className="explore-btn" onClick={() => handleExplore(course)}>
-                      Explore <span className="arrow-sym">&gt;</span>
+                      Explore <span className="arrow-sym"></span>
                     </button>
                   </div>
                 </div>
