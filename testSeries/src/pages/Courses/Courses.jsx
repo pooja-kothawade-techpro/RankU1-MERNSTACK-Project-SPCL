@@ -504,7 +504,7 @@ const Courses = () => {
                 <div
                   className="course-image-area"
                   style={{
-                    background: hasImage ? `url(${imageUrl}) center/cover no-repeat` : course.gradient
+                    background: black 
                   }}
                 >
                   <div className="card-top-badges">
