@@ -1,7 +1,7 @@
 import "dotenv/config";
 import app from "../src/app.js";
 
-// Try to connect to database but don't crash if it fails
+// Connect to database before exporting app
 const connectDB = async () => {
   try {
     const connectDBModule = await import("../src/config/db.js");
@@ -9,12 +9,12 @@ const connectDB = async () => {
     console.log("✅ Database connected successfully");
   } catch (error) {
     console.error("⚠️  Database connection failed:", error.message);
-    console.log("⚠️  Server will continue but database features will not work");
+    throw error; // Throw error to prevent app from starting without DB
   }
 };
 
-// Connect to DB in background
-connectDB();
+// Wait for DB connection before starting
+await connectDB();
 
-// Export the app immediately
+// Export the app after DB is connected
 export default app;
