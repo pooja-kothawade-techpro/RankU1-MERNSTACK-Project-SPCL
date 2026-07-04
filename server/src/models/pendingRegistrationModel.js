@@ -37,6 +37,10 @@ const pendingRegistrationSchema = new mongoose.Schema(
 // Index for automatic cleanup of expired registrations
 pendingRegistrationSchema.index({ verificationOtpExpire: 1 }, { expireAfterSeconds: 0 });
 
-const PendingRegistration = mongoose.model("PendingRegistration", pendingRegistrationSchema);
+// Check if model already exists (prevents OverwriteModelError in serverless)
+const modelName = "PendingRegistration";
+const existingModel = mongoose.models[modelName];
+
+const PendingRegistration = existingModel || mongoose.model(modelName, pendingRegistrationSchema);
 
 export default PendingRegistration;

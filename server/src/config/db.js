@@ -18,7 +18,9 @@ const connectDB = async () => {
   }
 
   cachedConnectionPromise = mongoose.connect(mongoUri, {
-    bufferCommands: true,
+    bufferCommands: false,
+    serverSelectionTimeoutMS: 5000,
+    socketTimeoutMS: 45000,
   });
 
   try {
