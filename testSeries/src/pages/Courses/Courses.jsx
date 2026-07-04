@@ -503,9 +503,6 @@ const Courses = () => {
               <div key={course._id || course.id} className="course-card">
                 <div
                   className="course-image-area"
-                  style={{
-                    background: black 
-                  }}
                 >
                   <div className="card-top-badges">
                     <span className={`badge-pricing ${course.type ? course.type.toLowerCase() : "paid"}`}>
