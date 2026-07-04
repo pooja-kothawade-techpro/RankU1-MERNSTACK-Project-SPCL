@@ -7,6 +7,8 @@ const examSchema = new mongoose.Schema(
     pattern: { type: String, required: true },
     vacancies: { type: String, required: true },
     syllabusLink: { type: String, default: "#" },
+    syllabusPdfBase64: { type: String, default: null },
+    syllabusPdfName: { type: String, default: null },
     image: { type: String, default: null },
     overview: { type: String, default: "" },
     category: { type: String, default: "Others" }

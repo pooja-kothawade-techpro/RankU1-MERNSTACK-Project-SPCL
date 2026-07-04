@@ -16,10 +16,19 @@ export const createExam = async (req, res, next) => {
     // Check if files were uploaded
     if (req.files) {
       if (req.files.syllabusPdf && req.files.syllabusPdf[0]) {
-        examData.syllabusLink = `/uploads/${req.files.syllabusPdf[0].filename}`;
+        const pdfFile = req.files.syllabusPdf[0];
+        // Convert PDF buffer to base64
+        const base64Pdf = pdfFile.buffer.toString('base64');
+        examData.syllabusPdfBase64 = base64Pdf;
+        examData.syllabusPdfName = pdfFile.originalname;
+        examData.syllabusLink = `data:application/pdf;base64,${base64Pdf}`;
       }
       if (req.files.image && req.files.image[0]) {
-        examData.image = `/uploads/${req.files.image[0].filename}`;
+        const imageFile = req.files.image[0];
+        // Convert image buffer to base64
+        const base64Image = imageFile.buffer.toString('base64');
+        const mimeType = imageFile.mimetype;
+        examData.image = `data:${mimeType};base64,${base64Image}`;
       }
     }
     
@@ -43,10 +52,19 @@ export const updateExam = async (req, res, next) => {
     // Check if files were uploaded
     if (req.files) {
       if (req.files.syllabusPdf && req.files.syllabusPdf[0]) {
-        examData.syllabusLink = `/uploads/${req.files.syllabusPdf[0].filename}`;
+        const pdfFile = req.files.syllabusPdf[0];
+        // Convert PDF buffer to base64
+        const base64Pdf = pdfFile.buffer.toString('base64');
+        examData.syllabusPdfBase64 = base64Pdf;
+        examData.syllabusPdfName = pdfFile.originalname;
+        examData.syllabusLink = `data:application/pdf;base64,${base64Pdf}`;
       }
       if (req.files.image && req.files.image[0]) {
-        examData.image = `/uploads/${req.files.image[0].filename}`;
+        const imageFile = req.files.image[0];
+        // Convert image buffer to base64
+        const base64Image = imageFile.buffer.toString('base64');
+        const mimeType = imageFile.mimetype;
+        examData.image = `data:${mimeType};base64,${base64Image}`;
       }
     }
     

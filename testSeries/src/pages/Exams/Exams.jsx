@@ -111,10 +111,16 @@ function Exams() {
 
   const handleSyllabusClick = function (exam) {
     if (exam.syllabusLink && exam.syllabusLink !== '#') {
-      const url = exam.syllabusLink.startsWith('http')
-        ? exam.syllabusLink
-        : api.defaults.baseURL + exam.syllabusLink;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      // Handle base64 data URLs directly
+      if (exam.syllabusLink.startsWith('data:')) {
+        window.open(exam.syllabusLink, '_blank', 'noopener,noreferrer');
+      } else {
+        // Handle regular URLs
+        const url = exam.syllabusLink.startsWith('http')
+          ? exam.syllabusLink
+          : api.defaults.baseURL + exam.syllabusLink;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
     } else {
       alert('Syllabus for ' + exam.name + ' will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.');
     }
@@ -194,7 +200,7 @@ function Exams() {
                     <div className="exam-item-icon-circle">
                       {hasValidImage && !brokenImages[exam._id] ? (
                         <img
-                          src={exam.image.startsWith('http') ? exam.image : api.defaults.baseURL + exam.image}
+                          src={exam.image.startsWith('http') || exam.image.startsWith('data:') ? exam.image : api.defaults.baseURL + exam.image}
                           alt={exam.name}
                           className="exam-item-icon-img"
                           onError={function () {

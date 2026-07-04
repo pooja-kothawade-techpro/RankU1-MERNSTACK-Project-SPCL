@@ -2,8 +2,11 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 
-const getUploadUrl = (path) =>
-  path.startsWith('http') ? path : `${api.defaults.baseURL.replace(/\/api$/, '')}${path}`;
+const getUploadUrl = (path) => {
+  if (!path) return '';
+  if (path.startsWith('http') || path.startsWith('data:')) return path;
+  return `${api.defaults.baseURL.replace(/\/api$/, '')}${path}`;
+};
 
 const ExamManager = () => {
   const [exams, setExams] = useState([]);
@@ -200,7 +203,7 @@ const ExamManager = () => {
                       {exam.syllabusLink && exam.syllabusLink !== '#'
                         ? (
                           <a
-                            href={exam.syllabusLink.startsWith('http') ? exam.syllabusLink : `${api.defaults.baseURL}${exam.syllabusLink}`}
+                            href={exam.syllabusLink}
                             target="_blank"
                             rel="noreferrer"
                             style={{ color: 'var(--accent-primary)' }}
