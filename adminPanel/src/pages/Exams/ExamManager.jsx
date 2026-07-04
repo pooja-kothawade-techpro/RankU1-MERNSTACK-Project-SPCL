@@ -149,6 +149,14 @@ const ExamManager = () => {
     }
   };
 
+  const handleImageError = (e) => {
+    e.target.style.display = 'none';
+    const fallback = e.target.nextSibling;
+    if (fallback) {
+      fallback.style.display = 'flex';
+    }
+  };
+
   return (
     <div className="content-scrollable">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
@@ -164,11 +172,17 @@ const ExamManager = () => {
               <li key={exam._id} style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, paddingRight: '1rem' }}>
                   {exam.image ? (
-                    <img
-                      src={getUploadUrl(exam.image)}
-                      alt={exam.name}
-                      style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', background: 'var(--bg-input)' }}
-                    />
+                    <>
+                      <img
+                        src={getUploadUrl(exam.image)}
+                        alt={exam.name}
+                        onError={handleImageError}
+                        style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', background: 'var(--bg-input)' }}
+                      />
+                      <div style={{ display: 'none', width: '48px', height: '48px', borderRadius: '8px', background: 'var(--bg-input)', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem' }}>
+                        🎓
+                      </div>
+                    </>
                   ) : (
                     <div style={{ width: '48px', height: '48px', borderRadius: '8px', background: 'var(--bg-input)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem' }}>
                       🎓

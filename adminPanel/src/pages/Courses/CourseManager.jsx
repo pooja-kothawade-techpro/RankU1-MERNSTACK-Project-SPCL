@@ -167,6 +167,14 @@ const CourseManager = () => {
     }
   };
 
+  const handleImageError = (e) => {
+    e.target.style.display = 'none';
+    const fallback = e.target.nextSibling;
+    if (fallback) {
+      fallback.style.display = 'flex';
+    }
+  };
+
   return (
     <div className="content-scrollable">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
@@ -184,11 +192,17 @@ const CourseManager = () => {
               <li key={course._id} style={{ padding: '1.25rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1, paddingRight: '1rem' }}>
                   {course.image ? (
-                    <img 
-                      src={getUploadUrl(course.image)} 
-                      alt={course.title} 
-                      style={{ width: '64px', height: '64px', borderRadius: '10px', objectFit: 'cover', background: 'var(--bg-input)' }} 
-                    />
+                    <>
+                      <img 
+                        src={getUploadUrl(course.image)} 
+                        alt={course.title}
+                        onError={handleImageError}
+                        style={{ width: '64px', height: '64px', borderRadius: '10px', objectFit: 'cover', background: 'var(--bg-input)' }} 
+                      />
+                      <div style={{ display: 'none', width: '64px', height: '64px', borderRadius: '10px', background: course.gradient || 'var(--bg-input)', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold', fontSize: '0.8rem', textAlign: 'center', padding: '4px' }}>
+                        {course.title}
+                      </div>
+                    </>
                   ) : (
                     <div style={{ width: '64px', height: '64px', borderRadius: '10px', background: course.gradient || 'var(--bg-input)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold', fontSize: '0.8rem', textAlign: 'center', padding: '4px' }}>
                       {course.title}
