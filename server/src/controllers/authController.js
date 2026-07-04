@@ -59,7 +59,8 @@ export const register = async (req, res) => {
     }
 
     // Check if there's a pending registration for this email
-    if (tempRegistrationStore.hasPendingRegistration(normalizedEmail)) {
+    const hasPending = await tempRegistrationStore.hasPendingRegistration(normalizedEmail);
+    if (hasPending) {
       return res.status(400).json({
         success: false,
         message: "A verification code has already been sent to this email. Please verify or request a new code."
@@ -67,7 +68,7 @@ export const register = async (req, res) => {
     }
 
     // Store registration data temporarily
-    const otp = tempRegistrationStore.storeRegistration(normalizedEmail, {
+    const otp = await tempRegistrationStore.storeRegistration(normalizedEmail, {
       name,
       email: normalizedEmail,
       password,
@@ -111,7 +112,7 @@ export const verifyRegistrationOtp = async (req, res) => {
     const normalizedEmail = identifier.toLowerCase().trim();
 
     // Verify OTP using temporary storage
-    const verificationResult = tempRegistrationStore.verifyOtp(normalizedEmail, otp);
+    const verificationResult = await tempRegistrationStore.verifyOtp(normalizedEmail, otp);
 
     if (!verificationResult.success) {
       return res.status(400).json({
@@ -170,7 +171,7 @@ export const resendRegistrationOtp = async (req, res) => {
     const normalizedEmail = identifier.toLowerCase().trim();
 
     // Check if there's a pending registration
-    const result = tempRegistrationStore.resendOtp(normalizedEmail);
+    const result = await tempRegistrationStore.resendOtp(normalizedEmail);
 
     if (!result.success) {
       return res.status(404).json({

@@ -1,51 +1,44 @@
-// Temporary storage for pending registrations
-// This stores registration data until OTP is verified
+import PendingRegistration from "../models/pendingRegistrationModel.js";
+
+// MongoDB-based temporary storage for pending registrations
+// This works on Vercel because it uses persistent database storage
 
 class TempRegistrationStore {
-  constructor() {
-    // Store pending registrations with expiry
-    this.pendingRegistrations = new Map();
-    
-    // Clean up expired registrations every 5 minutes
-    setInterval(() => this.cleanupExpired(), 5 * 60 * 1000);
-  }
-
-  // Store registration data temporarily
-  storeRegistration(email, registrationData) {
+  // Store registration data in MongoDB
+  async storeRegistration(email, registrationData) {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes expiry
 
-    this.pendingRegistrations.set(email.toLowerCase().trim(), {
-      ...registrationData,
+    // Delete any existing pending registration for this email
+    await PendingRegistration.deleteOne({ email: email.toLowerCase().trim() });
+
+    // Create new pending registration
+    await PendingRegistration.create({
+      email: email.toLowerCase().trim(),
+      name: registrationData.name,
+      password: registrationData.password,
+      mobileNumber: registrationData.mobileNumber,
       verificationOtp: otp,
-      verificationOtpExpire: expiresAt,
-      createdAt: Date.now()
+      verificationOtpExpire: new Date(expiresAt)
     });
 
     return otp;
   }
 
   // Get registration data by email
-  getRegistration(email) {
-    const registration = this.pendingRegistrations.get(email.toLowerCase().trim());
-    
-    if (!registration) {
-      return null;
-    }
-
-    // Check if expired
-    if (Date.now() > registration.verificationOtpExpire) {
-      this.pendingRegistrations.delete(email.toLowerCase().trim());
-      return null;
-    }
+  async getRegistration(email) {
+    const registration = await PendingRegistration.findOne({
+      email: email.toLowerCase().trim(),
+      verificationOtpExpire: { $gt: Date.now() }
+    });
 
     return registration;
   }
 
   // Verify OTP and return registration data if valid
-  verifyOtp(email, otp) {
-    const registration = this.getRegistration(email);
-    
+  async verifyOtp(email, otp) {
+    const registration = await this.getRegistration(email);
+
     if (!registration) {
       return { success: false, message: "No pending registration found or registration expired" };
     }
@@ -54,7 +47,7 @@ class TempRegistrationStore {
       return { success: false, message: "Invalid OTP" };
     }
 
-    // OTP is valid - return the data and remove from temporary storage
+    // OTP is valid - return the data
     const registrationData = {
       name: registration.name,
       email: registration.email,
@@ -62,39 +55,45 @@ class TempRegistrationStore {
       mobileNumber: registration.mobileNumber
     };
 
-    this.pendingRegistrations.delete(email.toLowerCase().trim());
-    
+    // Delete the pending registration
+    await PendingRegistration.deleteOne({ email: email.toLowerCase().trim() });
+
     return { success: true, data: registrationData };
   }
 
   // Resend OTP for existing pending registration
-  resendOtp(email) {
-    const registration = this.getRegistration(email);
-    
+  async resendOtp(email) {
+    const registration = await this.getRegistration(email);
+
     if (!registration) {
       return { success: false, message: "No pending registration found or registration expired" };
     }
 
     const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
-    registration.verificationOtp = newOtp;
-    registration.verificationOtpExpire = Date.now() + 10 * 60 * 1000;
+    const newExpiry = Date.now() + 10 * 60 * 1000;
+
+    await PendingRegistration.updateOne(
+      { email: email.toLowerCase().trim() },
+      {
+        verificationOtp: newOtp,
+        verificationOtpExpire: new Date(newExpiry)
+      }
+    );
 
     return { success: true, otp: newOtp };
   }
 
-  // Clean up expired registrations
-  cleanupExpired() {
-    const now = Date.now();
-    for (const [email, registration] of this.pendingRegistrations.entries()) {
-      if (now > registration.verificationOtpExpire) {
-        this.pendingRegistrations.delete(email);
-      }
-    }
+  // Check if email has pending registration
+  async hasPendingRegistration(email) {
+    const registration = await this.getRegistration(email);
+    return registration !== null;
   }
 
-  // Check if email has pending registration
-  hasPendingRegistration(email) {
-    return this.getRegistration(email) !== null;
+  // Clean up expired registrations (called periodically)
+  async cleanupExpired() {
+    await PendingRegistration.deleteMany({
+      verificationOtpExpire: { $lt: Date.now() }
+    });
   }
 }
 
