@@ -20,7 +20,10 @@ export const createCourse = async (req, res, next) => {
 
     // Handle image upload or URL
     if (req.file) {
-      courseData.image = `/uploads/${req.file.filename}`;
+      // Convert image buffer to base64
+      const base64Image = req.file.buffer.toString('base64');
+      const mimeType = req.file.mimetype;
+      courseData.image = `data:${mimeType};base64,${base64Image}`;
     } else if (req.body.imageUrl && req.body.imageUrl.trim() !== '') {
       courseData.image = req.body.imageUrl.trim();
     }
@@ -46,7 +49,10 @@ export const updateCourse = async (req, res, next) => {
 
     // Handle image upload or URL
     if (req.file) {
-      courseData.image = `/uploads/${req.file.filename}`;
+      // Convert image buffer to base64
+      const base64Image = req.file.buffer.toString('base64');
+      const mimeType = req.file.mimetype;
+      courseData.image = `data:${mimeType};base64,${base64Image}`;
     } else if (req.body.imageUrl && req.body.imageUrl.trim() !== '') {
       courseData.image = req.body.imageUrl.trim();
     }

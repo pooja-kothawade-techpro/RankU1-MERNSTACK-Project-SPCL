@@ -505,7 +505,7 @@ const Courses = () => {
           {filteredCourses.map((course) => {
             const hasImage = !!course.image;
             const imageUrl = hasImage
-              ? (course.image.startsWith("http") ? course.image : api.defaults.baseURL + course.image)
+              ? (course.image.startsWith("http") || course.image.startsWith("data:") ? course.image : api.defaults.baseURL + course.image)
               : "";
             const initials = getInitials(course.title);
 
@@ -599,7 +599,7 @@ const Courses = () => {
               className="explorer-banner"
               style={{
                 background: selectedExploreCourse.image
-                  ? `url(${selectedExploreCourse.image.startsWith("http") ? selectedExploreCourse.image : api.defaults.baseURL + selectedExploreCourse.image}) center/cover no-repeat`
+                  ? `url(${selectedExploreCourse.image.startsWith("http") || selectedExploreCourse.image.startsWith("data:") ? selectedExploreCourse.image : api.defaults.baseURL + selectedExploreCourse.image}) center/cover no-repeat`
                   : selectedExploreCourse.gradient || "linear-gradient(135deg, #1e1b4b, #311042)"
               }}
             >

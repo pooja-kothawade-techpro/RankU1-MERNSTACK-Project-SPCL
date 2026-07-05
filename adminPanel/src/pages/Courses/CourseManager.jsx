@@ -2,8 +2,11 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 
-const getUploadUrl = (path) =>
-  path.startsWith('http') ? path : `${api.defaults.baseURL.replace(/\/api$/, '')}${path}`;
+const getUploadUrl = (path) => {
+  if (!path) return '';
+  if (path.startsWith('http') || path.startsWith('data:')) return path;
+  return `${api.defaults.baseURL.replace(/\/api$/, '')}${path}`;
+};
 
 // Helper function to get initials from course title
 const getInitials = (title) => {
