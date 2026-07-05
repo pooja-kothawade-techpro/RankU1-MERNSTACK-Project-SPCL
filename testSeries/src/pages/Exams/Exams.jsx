@@ -109,21 +109,21 @@ function Exams() {
     }
   }, [selectedCategory, searchTerm, examsData, filteredExams, selectedExam]);
 
+  const [showPdfModal, setShowPdfModal] = useState(false);
+  const [selectedPdfUrl, setSelectedPdfUrl] = useState('');
+
   const handleSyllabusClick = function (exam) {
     if (exam.syllabusLink && exam.syllabusLink !== '#') {
-      // Handle base64 data URLs directly
-      if (exam.syllabusLink.startsWith('data:')) {
-        window.open(exam.syllabusLink, '_blank', 'noopener,noreferrer');
-      } else {
-        // Handle regular URLs
-        const url = exam.syllabusLink.startsWith('http')
-          ? exam.syllabusLink
-          : api.defaults.baseURL + exam.syllabusLink;
-        window.open(url, '_blank', 'noopener,noreferrer');
-      }
+      setSelectedPdfUrl(exam.syllabusLink);
+      setShowPdfModal(true);
     } else {
       alert('Syllabus for ' + exam.name + ' will be available soon. Stay tuned for detailed PDF and topic-wise breakdown.');
     }
+  };
+
+  const closePdfModal = function () {
+    setShowPdfModal(false);
+    setSelectedPdfUrl('');
   };
 
   return (
@@ -292,6 +292,25 @@ function Exams() {
                 <p>Choose an exam from the list on the left to see eligibility, pattern, and syllabus details.</p>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* PDF Viewer Modal */}
+      {showPdfModal && selectedPdfUrl && (
+        <div className="pdf-modal-overlay" onClick={closePdfModal}>
+          <div className="pdf-modal-container" onClick={(e) => e.stopPropagation()}>
+            <div className="pdf-modal-header">
+              <h3>Syllabus PDF</h3>
+              <button className="pdf-modal-close" onClick={closePdfModal}>✕</button>
+            </div>
+            <div className="pdf-modal-body">
+              <iframe
+                src={selectedPdfUrl}
+                title="Syllabus PDF"
+                className="pdf-iframe"
+              />
+            </div>
           </div>
         </div>
       )}

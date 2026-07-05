@@ -23,6 +23,8 @@ const ExamManager = () => {
   const [fileInputKey, setFileInputKey] = useState(0);
   const [imageInputKey, setImageInputKey] = useState(0);
   const [editingExam, setEditingExam] = useState(null);
+  const [showPdfModal, setShowPdfModal] = useState(false);
+  const [selectedPdfUrl, setSelectedPdfUrl] = useState('');
 
   const categoriesList = [
     'SSC',
@@ -202,14 +204,23 @@ const ExamManager = () => {
                       <strong>Syllabus:</strong>{' '}
                       {exam.syllabusLink && exam.syllabusLink !== '#'
                         ? (
-                          <a
-                            href={exam.syllabusLink}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ color: 'var(--accent-primary)' }}
+                          <button
+                            onClick={() => {
+                              setSelectedPdfUrl(exam.syllabusLink);
+                              setShowPdfModal(true);
+                            }}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              color: 'var(--accent-primary)',
+                              cursor: 'pointer',
+                              padding: 0,
+                              font: 'inherit',
+                              textDecoration: 'underline'
+                            }}
                           >
                             View Syllabus
-                          </a>
+                          </button>
                         )
                         : 'N/A'}
                     </div>
@@ -303,6 +314,87 @@ const ExamManager = () => {
           </form>
         </div>
       </div>
+
+      {/* PDF Viewer Modal */}
+      {showPdfModal && selectedPdfUrl && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.85)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 9999,
+          padding: '20px',
+          backdropFilter: 'blur(8px)'
+        }} onClick={() => setShowPdfModal(false)}>
+          <div style={{
+            background: 'var(--bg-secondary)',
+            borderRadius: '20px',
+            width: '100%',
+            maxWidth: '1200px',
+            height: '90vh',
+            maxHeight: '900px',
+            display: 'flex',
+            flexDirection: 'column',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+            border: '1px solid var(--border-color)',
+            overflow: 'hidden'
+          }} onClick={(e) => e.stopPropagation()}>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: '20px 24px',
+              borderBottom: '1px solid var(--border-color)',
+              background: 'var(--bg-secondary)'
+            }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Syllabus PDF</h3>
+              <button 
+                onClick={() => setShowPdfModal(false)}
+                style={{
+                  background: 'var(--bg-accent)',
+                  border: '1px solid var(--border-color)',
+                  color: 'var(--text-primary)',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '10px',
+                  cursor: 'pointer',
+                  fontSize: '1.25rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: 'all 0.2s ease',
+                  fontWeight: 600
+                }}
+              >
+                ✕
+              </button>
+            </div>
+            <div style={{
+              flexGrow: 1,
+              padding: '24px',
+              overflow: 'hidden',
+              background: 'var(--bg-primary)'
+            }}>
+              <iframe
+                src={selectedPdfUrl}
+                title="Syllabus PDF"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  border: 'none',
+                  borderRadius: '12px',
+                  background: 'white'
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
