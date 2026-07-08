@@ -87,6 +87,15 @@ export const deleteUser = async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
+
+    // If the user was referred by someone, deduct the referral points from the referrer
+    if (user.referredBy) {
+      await User.updateOne(
+        { _id: user.referredBy, rewardPoints: { $gte: 50 } },
+        { $inc: { rewardPoints: -50 } }
+      );
+    }
+
     await User.deleteOne({ _id: user._id });
     res.json({ message: 'User deleted successfully' });
   } catch (error) {
