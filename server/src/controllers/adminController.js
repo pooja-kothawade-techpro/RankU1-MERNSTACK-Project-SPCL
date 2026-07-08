@@ -54,7 +54,8 @@ export const getStats = async (req, res) => {
       revenueToday: `₹${revenueToday}`,
       monthlyRev: `₹${monthlyRev}`,
       conversion: totalUsers > 0 ? `${((paidUsers / totalUsers) * 100).toFixed(1)}%` : '0%',
-      referrals: 0 // Mock for now
+      // Count all referred users in system (users that have referredBy set)
+      referrals: await User.countDocuments({ referredBy: { $ne: null } })
     });
   } catch (error) {
     res.status(500).json({ message: error.message });

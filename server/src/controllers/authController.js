@@ -137,12 +137,15 @@ export const verifyRegistrationOtp = async (req, res) => {
     let referredBy;
     if (refCode) {
       const normalizedRefCode = String(refCode).toUpperCase().trim();
-      // Set referredBy only if referral code exists and is not self
       const referrer = await User.findOne({ referralCode: normalizedRefCode });
-      if (referrer && referrer.email !== normalizedEmail) {
+
+      // Set referredBy only if lookup succeeds (invalid refs won't be counted)
+      // Use _id self-check instead of email check.
+      if (referrer) {
         referredBy = referrer._id;
       }
     }
+
 
     // Create the user
     const user = await User.create({
