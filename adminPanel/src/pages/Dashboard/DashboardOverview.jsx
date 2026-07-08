@@ -248,11 +248,13 @@ const DashboardOverview = () => {
                modalType === 'daily_rev' ? 'Today\'s Revenue Transactions' : 
                modalType === 'referrals' ? 'Users Registered by Referral link' : 
                'Platform Conversion Overview'}
-              <span style={{ fontSize: '1rem', color: 'var(--primary)', marginLeft: '10px' }}>
-                {modalType === 'paid' ? activeUsers.length : 
-                 modalType === 'daily_rev' ? stats.revenueToday : 
-                 stats.conversion}
-              </span>
+              {modalType === 'referrals' ? null : (
+                <span style={{ fontSize: '1rem', color: 'var(--primary)', marginLeft: '10px' }}>
+                  {modalType === 'paid' ? activeUsers.length : 
+                   modalType === 'daily_rev' ? stats.revenueToday : 
+                   stats.conversion}
+                </span>
+              )}
             </h2>
             
             <div style={{ overflowY: 'auto', flex: 1, paddingRight: '0.5rem' }}>
