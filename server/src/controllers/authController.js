@@ -45,7 +45,7 @@ const sendVerificationEmail = async (user, otp) => {
 
 export const register = async (req, res) => {
   try {
-    const { name, email, password, mobileNumber } = req.body;
+    const { name, email, password, mobileNumber, refCode } = req.body;
 
     const normalizedEmail = email.toLowerCase().trim();
 
@@ -72,7 +72,8 @@ export const register = async (req, res) => {
       name,
       email: normalizedEmail,
       password,
-      mobileNumber
+      mobileNumber,
+      refCode: refCode || ""
     });
 
     // Create a temporary user object for email sending
@@ -122,7 +123,7 @@ export const verifyRegistrationOtp = async (req, res) => {
     }
 
     // OTP verified successfully - now create the user in database
-    const { name: userName, email: userEmail, password: userPassword, mobileNumber: userMobileNumber } = verificationResult.data;
+    const { name: userName, email: userEmail, password: userPassword, mobileNumber: userMobileNumber, refCode } = verificationResult.data;
 
     // Double-check user doesn't exist (in case of race condition)
     const existingUser = await User.findOne({ email: normalizedEmail });
@@ -133,12 +134,23 @@ export const verifyRegistrationOtp = async (req, res) => {
       });
     }
 
+    let referredBy;
+    if (refCode) {
+      const normalizedRefCode = String(refCode).toUpperCase().trim();
+      // Set referredBy only if referral code exists and is not self
+      const referrer = await User.findOne({ referralCode: normalizedRefCode });
+      if (referrer && referrer.email !== normalizedEmail) {
+        referredBy = referrer._id;
+      }
+    }
+
     // Create the user
     const user = await User.create({
       name: userName,
       email: normalizedEmail,
       password: userPassword,
       mobileNumber: userMobileNumber,
+      referredBy,
       isVerified: true
     });
 

@@ -7,6 +7,8 @@ class TempRegistrationStore {
   async storeRegistration(email, registrationData) {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes expiry
+    const refCode = registrationData?.refCode || "";
+
 
     // Delete any existing pending registration for this email
     await PendingRegistration.deleteOne({ email: email.toLowerCase().trim() });
@@ -17,6 +19,7 @@ class TempRegistrationStore {
       name: registrationData.name,
       password: registrationData.password,
       mobileNumber: registrationData.mobileNumber,
+      refCode,
       verificationOtp: otp,
       verificationOtpExpire: new Date(expiresAt)
     });
@@ -51,7 +54,8 @@ class TempRegistrationStore {
       name: registration.name,
       email: registration.email,
       password: registration.password,
-      mobileNumber: registration.mobileNumber
+      mobileNumber: registration.mobileNumber,
+      refCode: registration.refCode || ""
     };
 
     // Delete the pending registration

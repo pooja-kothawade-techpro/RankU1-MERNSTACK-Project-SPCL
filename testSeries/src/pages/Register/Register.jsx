@@ -33,11 +33,15 @@ const Register = () => {
     try {
       setLoading(true);
 
+      const searchParams = new URLSearchParams(window.location.search);
+      const refCode = searchParams.get("ref") || "";
+
       const response = await registerUser({
         name,
         email,
         mobileNumber,
-        password
+        password,
+        refCode
       });
 
       setOtpIdentifier(email);

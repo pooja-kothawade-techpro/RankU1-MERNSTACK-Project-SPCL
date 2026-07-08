@@ -29,6 +29,12 @@ const pendingRegistrationSchema = new mongoose.Schema(
     verificationOtpExpire: {
       type: Date,
       required: true
+    },
+    // referral code entered from /register?ref=...
+    refCode: {
+      type: String,
+      default: "",
+      trim: true
     }
   },
   { timestamps: true }
