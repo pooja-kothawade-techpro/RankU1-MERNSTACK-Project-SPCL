@@ -128,45 +128,50 @@
   outline: none;
 }
 
-/* ===== COURSES GRID ===== */
-.courses-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 32px;
+/* ===== COURSES GRID WRAPPER ===== */
+.courses-grid-wrapper {
   width: 100%;
   max-width: 1200px;
   margin-top: 24px;
-  text-align: left;
   max-height: 1200px;
   overflow-y: auto;
   padding-right: 8px;
 }
 
 /* Custom Scrollbar Styling */
-.courses-grid::-webkit-scrollbar {
+.courses-grid-wrapper::-webkit-scrollbar {
   width: 10px;
 }
 
-.courses-grid::-webkit-scrollbar-track {
+.courses-grid-wrapper::-webkit-scrollbar-track {
   background: var(--bg-accent);
   border-radius: 10px;
   margin: 10px 0;
 }
 
-.courses-grid::-webkit-scrollbar-thumb {
+.courses-grid-wrapper::-webkit-scrollbar-thumb {
   background: var(--accent-primary);
   border-radius: 10px;
   border: 2px solid var(--bg-accent);
 }
 
-.courses-grid::-webkit-scrollbar-thumb:hover {
+.courses-grid-wrapper::-webkit-scrollbar-thumb:hover {
   background: var(--accent-hover);
 }
 
 /* Firefox scrollbar */
-.courses-grid {
+.courses-grid-wrapper {
   scrollbar-width: thin;
   scrollbar-color: var(--accent-primary) var(--bg-accent);
+}
+
+/* ===== COURSES GRID ===== */
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 32px;
+  width: 100%;
+  text-align: left;
 }
 
 .course-card {

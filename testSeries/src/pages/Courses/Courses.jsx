@@ -501,8 +501,9 @@ const Courses = () => {
           Loading courses...
         </div>
       ) : filteredCourses.length > 0 ? (
-        <div className="courses-grid">
-          {filteredCourses.map((course) => {
+        <div className="courses-grid-wrapper">
+          <div className="courses-grid">
+            {filteredCourses.map((course) => {
             const hasImage = !!course.image;
             const imageUrl = hasImage
               ? (course.image.startsWith("http") || course.image.startsWith("data:") ? course.image : api.defaults.baseURL + course.image)
@@ -581,6 +582,7 @@ const Courses = () => {
               </div>
             );
           })}
+          </div>
         </div>
       ) : (
         <div className="no-courses">
