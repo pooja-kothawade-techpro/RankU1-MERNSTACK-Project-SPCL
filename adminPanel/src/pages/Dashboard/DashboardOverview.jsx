@@ -47,6 +47,9 @@ const DashboardOverview = () => {
         );
       } else if (type === 'conversion') {
         filteredUsers = res.data.filter(u => u.plan && u.plan.isActive && u.plan.price > 0);
+      } else if (type === 'referrals') {
+        // Users registered using referral link (backend sets referredBy)
+        filteredUsers = res.data.filter(u => u.referredBy);
       }
       setActiveUsers(filteredUsers.sort((a, b) => new Date(b.plan?.buyDate || b.createdAt) - new Date(a.plan?.buyDate || a.createdAt)));
     } catch (err) {
