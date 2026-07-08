@@ -12,6 +12,7 @@ import CourseManager from './pages/Courses/CourseManager'
 import UpdatesManager from './pages/Updates/UpdatesManager'
 import RevenueManager from './pages/Revenue/RevenueManager'
 import PlanManager from './pages/Plans/PlanManager'
+import CouponManager from './pages/Coupons/CouponManager'
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
 
@@ -37,6 +38,7 @@ function App() {
           <Route path="/courses" element={isAuthenticated ? <CourseManager /> : <Navigate to="/login" />} />
           <Route path="/revenue" element={isAuthenticated ? <RevenueManager /> : <Navigate to="/login" />} />
           <Route path="/plans" element={isAuthenticated ? <PlanManager /> : <Navigate to="/login" />} />
+          <Route path="/coupons" element={isAuthenticated ? <CouponManager /> : <Navigate to="/login" />} />
           <Route path="/updates" element={isAuthenticated ? <UpdatesManager /> : <Navigate to="/login" />} />
           <Route path="/settings" element={isAuthenticated ? <Settings /> : <Navigate to="/login" />} />
         </Routes>

@@ -61,6 +61,10 @@ const Sidebar = () => {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 18V6"></path></svg>
           Subscription Plans
         </NavLink>
+        <NavLink to="/coupons" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12V8H4v12a2 2 0 0 0 2 2h12v-4"></path><path d="M22 12h-6a2 2 0 0 0-2 2v4"></path><path d="M2 12h6a2 2 0 0 1 2 2v-4"></path></svg>
+          Coupons
+        </NavLink>
         <NavLink to="/exams" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
           Exams

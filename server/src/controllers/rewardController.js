@@ -57,3 +57,73 @@ export const createCoupon = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+// ADMIN: GET ALL COUPONS
+export const getAllCoupons = async (req, res) => {
+  try {
+    const coupons = await Coupon.find().sort({ createdAt: -1 });
+    res.json(coupons);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// ADMIN: UPDATE COUPON
+export const updateCoupon = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { code, discountPercentage, expiryDate, description } = req.body;
+    
+    const coupon = await Coupon.findByIdAndUpdate(
+      id,
+      { code, discountPercentage, expiryDate, description },
+      { new: true }
+    );
+    
+    if (!coupon) {
+      return res.status(404).json({ message: "Coupon not found" });
+    }
+    
+    res.json(coupon);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// ADMIN: DELETE COUPON
+export const deleteCoupon = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const coupon = await Coupon.findByIdAndDelete(id);
+    
+    if (!coupon) {
+      return res.status(404).json({ message: "Coupon not found" });
+    }
+    
+    res.json({ message: "Coupon deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// ADMIN: TOGGLE COUPON STATUS
+export const toggleCouponStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+    
+    const coupon = await Coupon.findByIdAndUpdate(
+      id,
+      { isActive },
+      { new: true }
+    );
+    
+    if (!coupon) {
+      return res.status(404).json({ message: "Coupon not found" });
+    }
+    
+    res.json(coupon);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
