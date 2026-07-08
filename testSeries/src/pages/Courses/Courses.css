@@ -9,6 +9,34 @@
   text-align: center;
   padding: 80px 24px;
   transition: var(--transition);
+  overflow-y: auto;
+}
+
+/* Custom Scrollbar Styling for courses section */
+.courses-section::-webkit-scrollbar {
+  width: 10px;
+}
+
+.courses-section::-webkit-scrollbar-track {
+  background: var(--bg-accent);
+  border-radius: 10px;
+  margin: 10px 0;
+}
+
+.courses-section::-webkit-scrollbar-thumb {
+  background: var(--accent-primary);
+  border-radius: 10px;
+  border: 2px solid var(--bg-accent);
+}
+
+.courses-section::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-hover);
+}
+
+/* Firefox scrollbar */
+.courses-section {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-primary) var(--bg-accent);
 }
 
 /* PRE HEADING */
@@ -126,43 +154,6 @@
   font-weight: 600;
   cursor: pointer;
   outline: none;
-}
-
-/* ===== COURSES GRID WRAPPER ===== */
-.courses-grid-wrapper {
-  width: 100%;
-  max-width: 1200px;
-  margin-top: 24px;
-  max-height: 1200px;
-  overflow-y: auto;
-  padding-right: 8px;
-}
-
-/* Custom Scrollbar Styling */
-.courses-grid-wrapper::-webkit-scrollbar {
-  width: 10px;
-}
-
-.courses-grid-wrapper::-webkit-scrollbar-track {
-  background: var(--bg-accent);
-  border-radius: 10px;
-  margin: 10px 0;
-}
-
-.courses-grid-wrapper::-webkit-scrollbar-thumb {
-  background: var(--accent-primary);
-  border-radius: 10px;
-  border: 2px solid var(--bg-accent);
-}
-
-.courses-grid-wrapper::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-hover);
-}
-
-/* Firefox scrollbar */
-.courses-grid-wrapper {
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent-primary) var(--bg-accent);
 }
 
 /* ===== COURSES GRID ===== */
