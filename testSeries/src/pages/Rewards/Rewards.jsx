@@ -5,8 +5,8 @@ import './Rewards.css';
 
 const Rewards = () => {
   const { user } = useAuth();
-  const [couponCode, setCouponCode] = useState('');
-  const [couponResult, setCouponResult] = useState(null);
+  //const [couponCode, setCouponCode] = useState('');
+ // const [couponResult, setCouponResult] = useState(null);
   const [referralStats, setReferralStats] = useState(null);
   const [loading, setLoading] = useState(false);
 
