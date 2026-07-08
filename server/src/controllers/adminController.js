@@ -45,6 +45,11 @@ export const getStats = async (req, res) => {
     ]);
     const monthlyRev = monthlyRevResult[0]?.total || 0;
 
+    // Referred users are those that have a non-null referredBy
+    // AND were actually created via referral link (filter by referredBy presence)
+    const referredCount = await User.countDocuments({ referredBy: { $ne: null } });
+
+    // For dashboard “total referrals / total referred users”, show only referral users.
     res.json({
       totalUsers,
       totalTests,
@@ -54,8 +59,7 @@ export const getStats = async (req, res) => {
       revenueToday: `₹${revenueToday}`,
       monthlyRev: `₹${monthlyRev}`,
       conversion: totalUsers > 0 ? `${((paidUsers / totalUsers) * 100).toFixed(1)}%` : '0%',
-      // Count all referred users in system (users that have referredBy set)
-      referrals: await User.countDocuments({ referredBy: { $ne: null } })
+      referrals: referredCount
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
