@@ -246,6 +246,7 @@ const DashboardOverview = () => {
             <h2 style={{ marginBottom: '1.5rem', fontSize: '1.4rem' }}>
               {modalType === 'paid' ? 'Paid Users (Active Subscriptions)' : 
                modalType === 'daily_rev' ? 'Today\'s Revenue Transactions' : 
+               modalType === 'referrals' ? 'Users Registered by Referral link' : 
                'Platform Conversion Overview'}
               <span style={{ fontSize: '1rem', color: 'var(--primary)', marginLeft: '10px' }}>
                 {modalType === 'paid' ? activeUsers.length : 
