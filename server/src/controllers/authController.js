@@ -157,6 +157,14 @@ export const verifyRegistrationOtp = async (req, res) => {
       isVerified: true
     });
 
+    // Award referral reward points to the referrer (50 points per verified referral)
+    if (referredBy) {
+      await User.updateOne(
+        { _id: referredBy },
+        { $inc: { rewardPoints: 50 } }
+      );
+    }
+
     res.json({
       success: true,
       message: "Registration successful! Please login with your credentials.",
