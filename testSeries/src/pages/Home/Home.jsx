@@ -10,7 +10,12 @@ const Home = () => {
   useEffect(() => {
     const fetchExams = async () => {
       try {
-        const response = await fetch("/api/exams");
+        const apiBaseURL = import.meta.env.VITE_API_BASE_URL;
+        const response = await fetch(`${apiBaseURL}/api/exams`);
+        // If backend returns HTML (401/404 fallback), avoid JSON parse crash
+        if (!response.ok) {
+          return;
+        }
         if (response.ok) {
           const data = await response.json();
           setExams(data);
