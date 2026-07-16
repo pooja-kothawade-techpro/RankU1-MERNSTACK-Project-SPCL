@@ -22,4 +22,19 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    if (status === 401) {
+      // Token is missing/expired/invalid for this backend env.
+      localStorage.removeItem("adminToken");
+      // Route guard relies on adminToken existence.
+      window.location.href = "/login";
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default api;
+
