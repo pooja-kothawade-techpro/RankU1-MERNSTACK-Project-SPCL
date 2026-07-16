@@ -22,6 +22,7 @@ const app = express();
 const allowedOrigins = [
   "https://ranku1adminpanel-git-main-pooja-kothawade-projects.vercel.app",
   "https://ranku1testseries-git-main-pooja-kothawade-projects.vercel.app",
+  "https://ranku1testseries-git-main-pooja-kothawade-projects.vercel.app/" ,
   "https://ranku1.vercel.app",
   "https://ranku1server-git-main-pooja-kothawade-projects.vercel.app",
   "http://localhost:5173",
