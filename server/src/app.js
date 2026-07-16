@@ -20,9 +20,14 @@ const __dirname = path.dirname(__filename);
 const app = express();
 
 const allowedOrigins = [
+  // Allow both prod Vercel deployments for testSeries
+  "https://ranku1testseries-git-main-pooja-kothawade-projects.vercel.app",
+  "https://ranku1testseries-git-main-pooja-kothawade-projects.vercel.app/",
+  // existing origins
+
   "https://ranku1adminpanel-git-main-pooja-kothawade-projects.vercel.app",
   "https://ranku1testseries-git-main-pooja-kothawade-projects.vercel.app",
-  "https://ranku1testseries-git-main-pooja-kothawade-projects.vercel.app/" ,
+  "https://ranku1testseries-git-main-pooja-kothawade-projects.vercel.app/", 
   "https://ranku1.vercel.app",
   "https://ranku1server-git-main-pooja-kothawade-projects.vercel.app",
   "http://localhost:5173",
