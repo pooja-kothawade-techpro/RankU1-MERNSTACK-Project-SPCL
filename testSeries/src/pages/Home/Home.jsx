@@ -11,8 +11,11 @@ const Home = () => {
     const fetchExams = async () => {
       try {
         const apiBaseURL = import.meta.env.VITE_API_BASE_URL;
-        const normalizedBase = apiBaseURL?.endsWith('/api') ? apiBaseURL.slice(0, -3) : apiBaseURL;
-        const response = await fetch(`${normalizedBase}/api/exams`);
+        const normalizedBase = apiBaseURL
+          ? apiBaseURL.replace(/\/+$/, "")
+          : apiBaseURL;
+        const baseWithoutApiSuffix = normalizedBase?.endsWith("/api") ? normalizedBase.slice(0, -3) : normalizedBase;
+        const response = await fetch(`${baseWithoutApiSuffix}/api/exams`);
         // If backend returns HTML (401/404 fallback), avoid JSON parse crash
         if (!response.ok) {
           return;
