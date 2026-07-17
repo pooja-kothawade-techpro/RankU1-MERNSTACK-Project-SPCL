@@ -35,6 +35,10 @@ const testTitleOptionsMap = {
   'Neet series 2': ['Neet series 2 Test 01', 'Neet series 2 Test 02'],
   'JEE series 1': ['JEE series 1 Test 01', 'JEE series 1 Test 02'],
   'JEE series 2': ['JEE series 2 Test 01', 'JEE series 2 Test 02'],
+  'CET series 1': ['CET series 1 Test 01', 'CET series 1 Test 02'],
+  'CET series 2': ['CET series 2 Test 01', 'CET series 2 Test 02'],
+  'Other series 1': ['Other series 1 Test 01', 'Other series 1 Test 02'],
+  'Other series 2': ['Other series 2 Test 01', 'Other series 2 Test 02']
 };
 
 const examCategoryOptions = ['mocktests', 'Live Exam', 'PYQ', 'Sectional'];
