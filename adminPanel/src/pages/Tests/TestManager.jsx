@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 
-const examOptions = ['mpsc', 'UPSC', 'SSC', 'Banking', 'Railways', 'NEET', 'JEE'];
+const examOptions = ['mpsc', 'UPSC', 'SSC', 'Banking', 'Railways', 'NEET', 'JEE','CET','OTHER'];
 
 const seriesOptionsMap = {
   mpsc: ['MPSC Combine Group A', 'MPSC Combine Group B'],
