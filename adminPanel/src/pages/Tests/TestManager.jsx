@@ -12,6 +12,8 @@ const seriesOptionsMap = {
   Railways: ['Railways RRB NTPC', 'Railways Group D'],
   NEET: ['NEET series 1', 'Neet series 2'],
   JEE: ['JEE series 1', 'JEE series 2'],
+  CET: ['CET series 1', 'CET series 2'],
+  OTHER: ['Other series 1', 'Other series 2']
 };
 
 const testTitleOptionsMap = {
