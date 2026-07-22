@@ -209,15 +209,15 @@ const TestManager = () => {
       </div>
 
       <div className="grid-2col-asymmetric">
-        <div className="glass-panel" style={{ height: 'fit-content' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+        <div className="glass-panel" style={{ height: 'calc(100vh - 200px)', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexShrink: 0 }}>
             <h3 style={{ margin: 0 }}>Active Test Papers ({tests.length})</h3>
             <span style={{ fontSize: '0.8rem', background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '20px', color: 'var(--text-muted)' }}>
               Live in Database
             </span>
           </div>
 
-          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1rem', overflowY: 'auto', flex: 1, paddingRight: '0.5rem' }}>
             {tests.length > 0 ? (
               tests.map((t) => (
                 <li
@@ -314,12 +314,12 @@ const TestManager = () => {
           </ul>
         </div>
 
-        <div className="glass-panel" style={{ height: 'fit-content', position: 'sticky', top: '1rem' }}>
-          <h3 style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="glass-panel" style={{ height: 'calc(100vh - 200px)', display: 'flex', flexDirection: 'column', position: 'sticky', top: '1rem' }}>
+          <h3 style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
             <span>✨</span> {editingTest ? 'Edit Test' : 'Create New Test'}
           </h3>
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', overflowY: 'auto', flex: 1, paddingRight: '0.5rem' }}>
             <div className="grid-2col-equal" style={{ gap: '1rem' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                 <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>Exam</label>
