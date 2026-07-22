@@ -5,7 +5,7 @@ import api from '../../services/api';
 const examOptions = ['MPSC', 'UPSC', 'SSC', 'Banking', 'Railways', 'NEET', 'JEE','CET','OTHER'];
 
 const seriesOptionsMap = {
-  MPSC: ['MPSC Combine Group A', 'MPSC Combine Group B'],
+  MPSC: ['MPSC Combine Group A', 'MPSC Combine Group B', 'MPSC Combine Group C'],
   UPSC: ['UPSC CSE', 'UPSC CDS', 'UPSC NDA'],
   SSC: ['SSC CGL', 'SSC CHSL', 'SSC MTS', 'SSC GD'],
   Banking: ['Banking IBPS PO/Clerk', 'Banking SBI PO', 'Banking RBI Grade B'],
@@ -19,6 +19,7 @@ const seriesOptionsMap = {
 const testTitleOptionsMap = {
   'MPSC Combine Group A': ['MPSC Combine Group A Test 01', 'MPSC Combine Group A Test 02'],
   'MPSC Combine Group B': ['MPSC Combine Group B Test 01', 'MPSC Combine Group B Test 02'],
+  'MPSC Combine Group C': ['MPSC Combine Group C Test 01', 'MPSC Combine Group C Test 02'],
   'UPSC CSE': ['UPSC CSE Test 01', 'UPSC CSE Test 02'],
   'UPSC CDS': ['UPSC CDS Test 01', 'UPSC CDS Test 02'],
   'UPSC NDA': ['UPSC NDA Test 01', 'UPSC NDA Test 02'],
@@ -54,11 +55,11 @@ const testStatusOptions = [
 ];
 
 const createInitialForm = () => ({
-  exam: 'MPSC',
-  seriesTitle: 'MPSC Combine Group A',
-  testTitle: 'MPSC Combine Group A Test 01',
-  examCategory: 'mocktests',
-  description: 'Full length MPSC Group A mock test 01 by ranku1',
+  exam: 'Exam Name',
+  seriesTitle: 'Series Name',
+  testTitle: 'Test Name',
+  examCategory: 'Category',
+  description: 'Test Name-Sections,Subjects; Conducted By',
   difficulty: 'Medium',
   questionsLimit: 100,
   duration: '90 Mins',
