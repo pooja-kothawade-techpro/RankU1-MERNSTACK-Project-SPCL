@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 
-const examOptions = ['mpsc', 'UPSC', 'SSC', 'Banking', 'Railways', 'NEET', 'JEE','CET','OTHER'];
+const examOptions = ['MPSC', 'UPSC', 'SSC', 'Banking', 'Railways', 'NEET', 'JEE','CET','OTHER'];
 
 const seriesOptionsMap = {
-  mpsc: ['MPSC Combine Group A', 'MPSC Combine Group B'],
+  MPSC: ['MPSC Combine Group A', 'MPSC Combine Group B'],
   UPSC: ['UPSC CSE', 'UPSC CDS', 'UPSC NDA'],
   SSC: ['SSC CGL', 'SSC CHSL', 'SSC MTS', 'SSC GD'],
   Banking: ['Banking IBPS PO/Clerk', 'Banking SBI PO', 'Banking RBI Grade B'],
@@ -54,7 +54,7 @@ const testStatusOptions = [
 ];
 
 const createInitialForm = () => ({
-  exam: 'mpsc',
+  exam: 'MPSC',
   seriesTitle: 'MPSC Combine Group A',
   testTitle: 'MPSC Combine Group A Test 01',
   examCategory: 'mocktests',
@@ -164,7 +164,7 @@ const TestManager = () => {
   const handleEditClick = (t) => {
     setEditingTest(t);
     setFormData({
-      exam: t.exam || 'mpsc',
+      exam: t.exam || 'MPSC',
       testTitle: t.testTitle || '',
       examCategory: t.examCategory || 'mocktests',
       seriesTitle: t.seriesTitle || '',

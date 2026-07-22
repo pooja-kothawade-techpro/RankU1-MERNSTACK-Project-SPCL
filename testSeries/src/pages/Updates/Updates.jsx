@@ -85,7 +85,7 @@ const Updates = () => {
               cat = 'results';
             } else if (itemCat.includes('admit') || itemCat.includes('ticket') || itemCat.includes('hall')) {
               cat = 'admit-cards';
-            } else if (itemCat.includes('exam') || itemCat.includes('bharti') || ['ssc', 'mpsc', 'upsc', 'railway', 'banking'].some(k => itemCat.includes(k))) {
+            } else if (itemCat.includes('exam') || itemCat.includes('bharti') || ['ssc', 'MPSC', 'upsc', 'railway', 'banking'].some(k => itemCat.includes(k))) {
               cat = 'exams';
             } else {
               cat = 'all'; // General news falls under Latest

@@ -15,13 +15,11 @@ const TestSeries = () => {
     const fetchTests = async () => {
       try {
         const data = await getTests();
-        console.log("Raw data from API:", data); // Debug log
         
         if (data && data.length > 0) {
           const grouped = {};
           data.forEach(t => {
             const examKey = t.exam || t.category;
-            console.log("Processing test:", t.testTitle, "examKey:", examKey); // Debug log
             if (!examKey) return;
 
             // Normalize exam key to match filter categories (title case for display)
@@ -29,7 +27,7 @@ const TestSeries = () => {
             
             // Map common variations to standard category names
             const categoryMap = {
-              'mpsc': 'MPSC',
+              'MPSC': 'MPSC',
               'upsc': 'UPSC',
               'ssc': 'SSC',
               'banking': 'BANKING',
@@ -45,7 +43,6 @@ const TestSeries = () => {
             };
             
             const finalCategory = categoryMap[examKey.toLowerCase()] || normalizedKey;
-            console.log("Final category:", finalCategory); // Debug log
 
             if (!grouped[finalCategory]) {
               grouped[finalCategory] = {
@@ -65,8 +62,10 @@ const TestSeries = () => {
               }
             }
           });
-          console.log("Grouped tests:", Object.values(grouped)); // Debug log
+          console.log("Grouped tests:", Object.values(grouped)); // Debug: see final structure
           setTests(Object.values(grouped));
+        } else {
+          console.log("No tests found or empty array"); // Debug
         }
       } catch (error) {
         console.error("Error fetching tests:", error);
@@ -78,7 +77,7 @@ const TestSeries = () => {
 
   // DYNAMIC CATEGORIES
   const categories = [
-    "All", "SSC", "MPSC", "UPSC", "BANKING", "RAILWAY", "MH CET", "महाराष्ट्र पोलीस भरती", "Railways", "Defence", "State Exams", "Saral-Seva", "Others"
+    "All", "SSC", "MPSC", "UPSC", "BANKING", "RAILWAY", "MH CET", "NEET", "JEE", "महाराष्ट्र पोलीस भरती", "Railways", "Defence", "State Exams", "Saral-Seva", "Others"
   ];
 
   // FILTER LOGIC
@@ -91,6 +90,8 @@ const TestSeries = () => {
       )
     );
   });
+  
+  console.log("Filtered tests count:", filteredTests.length, "Total tests:", tests.length, "Search:", search, "Filter:", filter); // Debug
 
   return (
     <div className="testPageContainer">

@@ -70,7 +70,7 @@ const Home = () => {
         </div>
       );
     }
-    if (n.includes("upsc") || n.includes("mpsc") || n.includes("civil")) {
+    if (n.includes("upsc") || n.includes("MPSC") || n.includes("civil")) {
       return (
         <div className="exam-icon-wrapper yellow-theme">
           <svg className="exam-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
