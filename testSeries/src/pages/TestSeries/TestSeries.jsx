@@ -15,10 +15,13 @@ const TestSeries = () => {
     const fetchTests = async () => {
       try {
         const data = await getTests();
+        console.log("Raw data from API:", data); // Debug log
+        
         if (data && data.length > 0) {
           const grouped = {};
           data.forEach(t => {
             const examKey = t.exam || t.category;
+            console.log("Processing test:", t.testTitle, "examKey:", examKey); // Debug log
             if (!examKey) return;
 
             // Normalize exam key to match filter categories (title case for display)
@@ -42,6 +45,7 @@ const TestSeries = () => {
             };
             
             const finalCategory = categoryMap[examKey.toLowerCase()] || normalizedKey;
+            console.log("Final category:", finalCategory); // Debug log
 
             if (!grouped[finalCategory]) {
               grouped[finalCategory] = {
@@ -61,6 +65,7 @@ const TestSeries = () => {
               }
             }
           });
+          console.log("Grouped tests:", Object.values(grouped)); // Debug log
           setTests(Object.values(grouped));
         }
       } catch (error) {
