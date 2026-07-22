@@ -21,21 +21,43 @@ const TestSeries = () => {
             const examKey = t.exam || t.category;
             if (!examKey) return;
 
-            if (!grouped[examKey]) {
-              grouped[examKey] = {
+            // Normalize exam key to match filter categories (title case for display)
+            const normalizedKey = examKey.charAt(0).toUpperCase() + examKey.slice(1).toLowerCase();
+            
+            // Map common variations to standard category names
+            const categoryMap = {
+              'mpsc': 'MPSC',
+              'upsc': 'UPSC',
+              'ssc': 'SSC',
+              'banking': 'BANKING',
+              'railways': 'RAILWAY',
+              'railway': 'RAILWAY',
+              'neet': 'NEET',
+              'jee': 'JEE',
+              'cet': 'MH CET',
+              'defence': 'Defence',
+              'police': 'महाराष्ट्र पोलीस भरती',
+              'state': 'State Exams',
+              'others': 'Others'
+            };
+            
+            const finalCategory = categoryMap[examKey.toLowerCase()] || normalizedKey;
+
+            if (!grouped[finalCategory]) {
+              grouped[finalCategory] = {
                 ...t, 
-                category: examKey,
-                title: t.seriesTitle || `${examKey} Exam Series`, 
-                description: t.description || `Comprehensive mock tests, live exams, and practice papers for ${examKey}.`,
+                category: finalCategory,
+                title: t.seriesTitle || `${finalCategory} Exam Series`, 
+                description: t.description || `Comprehensive mock tests, live exams, and practice papers for ${finalCategory}.`,
                 totalTests: 1 
               };
             } else {
-              grouped[examKey].totalTests += 1;
-              if (!grouped[examKey].seriesTitle && t.seriesTitle) {
-                grouped[examKey].seriesTitle = t.seriesTitle;
+              grouped[finalCategory].totalTests += 1;
+              if (!grouped[finalCategory].seriesTitle && t.seriesTitle) {
+                grouped[finalCategory].seriesTitle = t.seriesTitle;
               }
-              if ((!grouped[examKey].title || grouped[examKey].title === `${examKey} Exam Series`) && t.seriesTitle) {
-                grouped[examKey].title = t.seriesTitle;
+              if ((!grouped[finalCategory].title || grouped[finalCategory].title === `${finalCategory} Exam Series`) && t.seriesTitle) {
+                grouped[finalCategory].title = t.seriesTitle;
               }
             }
           });
