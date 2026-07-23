@@ -17,23 +17,49 @@ const TestSeries = () => {
         const data = await getTests();
         
         if (data && data.length > 0) {
-          // Group by testTitle so each unique test shows as a separate card
           const grouped = {};
           data.forEach(t => {
-            const testKey = t.testTitle || t.title || t._id;
-            if (!testKey) return;
+            const examKey = t.exam || t.category;
+            if (!examKey) return;
 
-            // Use testTitle as the unique key for each test card
-            if (!grouped[testKey]) {
-              grouped[testKey] = {
+            // Normalize exam key to match filter categories (title case for display)
+            const normalizedKey = examKey.charAt(0).toUpperCase() + examKey.slice(1).toLowerCase();
+            
+            // Map common variations to standard category names
+            const categoryMap = {
+              'MPSC': 'MPSC',
+              'upsc': 'UPSC',
+              'ssc': 'SSC',
+              'banking': 'BANKING',
+              'railways': 'RAILWAY',
+              'railway': 'RAILWAY',
+              'neet': 'NEET',
+              'jee': 'JEE',
+              'cet': 'MH CET',
+              'defence': 'Defence',
+              'police': 'महाराष्ट्र पोलीस भरती',
+              'state': 'State Exams',
+              'others': 'Others'
+            };
+            
+            const finalCategory = categoryMap[examKey.toLowerCase()] || normalizedKey;
+
+            if (!grouped[finalCategory]) {
+              grouped[finalCategory] = {
                 ...t, 
-                title: t.testTitle || t.title,
-                category: t.exam || t.category || 'Others',
-                description: t.description || `Mock test: ${t.testTitle || t.title}`,
+                category: finalCategory,
+                title: t.seriesTitle || `${finalCategory} Exam Series`, 
+                description: t.description || `Comprehensive mock tests, live exams, and practice papers for ${finalCategory}.`,
                 totalTests: 1 
               };
             } else {
-              grouped[testKey].totalTests += 1;
+              grouped[finalCategory].totalTests += 1;
+              if (!grouped[finalCategory].seriesTitle && t.seriesTitle) {
+                grouped[finalCategory].seriesTitle = t.seriesTitle;
+              }
+              if ((!grouped[finalCategory].title || grouped[finalCategory].title === `${finalCategory} Exam Series`) && t.seriesTitle) {
+                grouped[finalCategory].title = t.seriesTitle;
+              }
             }
           });
           console.log("Grouped tests:", Object.values(grouped)); // Debug: see final structure
@@ -99,7 +125,7 @@ const TestSeries = () => {
       <div className="topSectionWrapper">
         <div className="searchBox">
           <svg className="searchIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 19 11 19Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M20.9999 21L16.6499 16.65" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
           <input
