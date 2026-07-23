@@ -17,49 +17,23 @@ const TestSeries = () => {
         const data = await getTests();
         
         if (data && data.length > 0) {
+          // Group by testTitle so each unique test shows as a separate card
           const grouped = {};
           data.forEach(t => {
-            const examKey = t.exam || t.category;
-            if (!examKey) return;
+            const testKey = t.testTitle || t.title || t._id;
+            if (!testKey) return;
 
-            // Normalize exam key to match filter categories (title case for display)
-            const normalizedKey = examKey.charAt(0).toUpperCase() + examKey.slice(1).toLowerCase();
-            
-            // Map common variations to standard category names
-            const categoryMap = {
-              'MPSC': 'MPSC',
-              'upsc': 'UPSC',
-              'ssc': 'SSC',
-              'banking': 'BANKING',
-              'railways': 'RAILWAY',
-              'railway': 'RAILWAY',
-              'neet': 'NEET',
-              'jee': 'JEE',
-              'cet': 'MH CET',
-              'defence': 'Defence',
-              'police': 'महाराष्ट्र पोलीस भरती',
-              'state': 'State Exams',
-              'others': 'Others'
-            };
-            
-            const finalCategory = categoryMap[examKey.toLowerCase()] || normalizedKey;
-
-            if (!grouped[finalCategory]) {
-              grouped[finalCategory] = {
+            // Use testTitle as the unique key for each test card
+            if (!grouped[testKey]) {
+              grouped[testKey] = {
                 ...t, 
-                category: finalCategory,
-                title: t.seriesTitle || `${finalCategory} Exam Series`, 
-                description: t.description || `Comprehensive mock tests, live exams, and practice papers for ${finalCategory}.`,
+                title: t.testTitle || t.title,
+                category: t.exam || t.category || 'Others',
+                description: t.description || `Mock test: ${t.testTitle || t.title}`,
                 totalTests: 1 
               };
             } else {
-              grouped[finalCategory].totalTests += 1;
-              if (!grouped[finalCategory].seriesTitle && t.seriesTitle) {
-                grouped[finalCategory].seriesTitle = t.seriesTitle;
-              }
-              if ((!grouped[finalCategory].title || grouped[finalCategory].title === `${finalCategory} Exam Series`) && t.seriesTitle) {
-                grouped[finalCategory].title = t.seriesTitle;
-              }
+              grouped[testKey].totalTests += 1;
             }
           });
           console.log("Grouped tests:", Object.values(grouped)); // Debug: see final structure
