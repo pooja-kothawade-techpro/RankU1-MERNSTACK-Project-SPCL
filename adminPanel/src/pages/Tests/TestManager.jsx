@@ -58,7 +58,7 @@ const createInitialForm = () => ({
   exam: 'Exam Name',
   seriesTitle: 'Series Name',
   testTitle: 'Test Name',
-  examCategory: 'Category',
+  examCategory: 'mocktests',
   description: 'Test Name-Sections,Subjects; Conducted By',
   difficulty: 'Medium',
   questionsLimit: 100,
