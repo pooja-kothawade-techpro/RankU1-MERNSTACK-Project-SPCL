@@ -34,9 +34,13 @@ const allowedOrigins = [
   "http://localhost:3000",
 ];
 
+// Add wildcard support for any ranku1.vercel.app subdomain
+const vercelPattern = /^https:\/\/ranku1(-[\w-]+)?\.vercel\.app$/;
+const isVercelRankU1 = (origin) => vercelPattern.test(origin);
+
 app.use(cors({
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+    if (!origin || allowedOrigins.indexOf(origin) !== -1 || isVercelRankU1(origin)) {
       callback(null, true);
     } else {
       callback(new Error("Not allowed by CORS"));
@@ -50,7 +54,7 @@ app.use(cors({
 // ✅ Handle preflight OPTIONS requests
 app.options('*', cors({
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+    if (!origin || allowedOrigins.indexOf(origin) !== -1 || isVercelRankU1(origin)) {
       callback(null, true);
     } else {
       callback(new Error("Not allowed by CORS"));
