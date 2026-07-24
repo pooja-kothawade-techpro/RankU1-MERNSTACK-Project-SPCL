@@ -102,7 +102,7 @@ export const importQuestionsFromPdf = async (req, res) => {
     const { testId } = req.params;
     const subject = req.body.subject || "General Awareness";
     const marks = Number(req.body.marks) || 1;
-    const negativeMarks = Number(req.body.negativeMarks) || 0.25;
+    const negativeMarks = req.body.negativeMarks !== undefined ? Number(req.body.negativeMarks) : 0.25;
 
     if (!req.file) {
       return res.status(400).json({ message: "No PDF file uploaded" });

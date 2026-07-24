@@ -13,7 +13,7 @@ const QuestionEditor = () => {
   const [options, setOptions] = useState(['', '', '', '']);
   const [correctOptionIndex, setCorrectOptionIndex] = useState(0);
   const [marks, setMarks] = useState(1);
-  const [negativeMarks, setNegativeMarks] = useState(0.25);
+  const [negativeMarks, setNegativeMarks] = useState(0);
   const [explanation, setExplanation] = useState('');
   const [editingQuestion, setEditingQuestion] = useState(null);
 
@@ -61,7 +61,7 @@ const QuestionEditor = () => {
     setOptions(['', '', '', '']);
     setCorrectOptionIndex(0);
     setMarks(1);
-    setNegativeMarks(0.25);
+    setNegativeMarks(0);
     setSubject('General Awareness');
     setExplanation('');
     setEditingQuestion(null);
@@ -153,7 +153,7 @@ const QuestionEditor = () => {
     setOptions(q.options && q.options.length ? q.options : ['', '', '', '']);
     setCorrectOptionIndex(q.correctOptionIndex !== undefined && q.correctOptionIndex !== null ? q.correctOptionIndex : 0);
     setMarks(q.marks !== undefined ? q.marks : 1);
-    setNegativeMarks(q.negativeMarks !== undefined ? q.negativeMarks : 0.25);
+    setNegativeMarks(q.negativeMarks !== undefined ? q.negativeMarks : 0);
     setSubject(q.subject || 'General Awareness');
     setExplanation(q.explanation || '');
     setPdfFile(null);
