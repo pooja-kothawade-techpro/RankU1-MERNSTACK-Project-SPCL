@@ -250,6 +250,21 @@ export const importQuestionsFromPdf = async (req, res) => {
   }
 };
 
+// @desc    Delete all questions from a test
+// @route   DELETE /api/questions/test/:testId
+// @access  Private/Admin
+export const deleteAllQuestionsByTestId = async (req, res) => {
+  try {
+    const result = await Question.deleteMany({ testId: req.params.testId });
+    res.json({
+      message: `Successfully deleted all ${result.deletedCount} questions from this test.`,
+      count: result.deletedCount
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 // @desc    Bulk update all questions in a test
 // @route   PUT /api/questions/test/:testId/bulk
 // @access  Private/Admin

@@ -294,7 +294,7 @@ const TestManager = () => {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.04)', paddingTop: '0.75rem', marginTop: '0.25rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.04)', paddingTop: '0.75rem', marginTop: '0.25rem', flexWrap: 'wrap' }}>
                     <Link to={`/questions/${t._id}`} className="btn-outline" style={{ padding: '0.4rem 1rem', fontSize: '0.8rem', borderRadius: '6px' }}>
                       📋 Manage Questions
                     </Link>
@@ -302,7 +302,7 @@ const TestManager = () => {
                       ✏️ Edit
                     </button>
                     <button onClick={() => handleDeleteTest(t._id)} className="btn-primary" style={{ background: 'var(--danger)', color: '#fff', padding: '0.4rem 1rem', fontSize: '0.8rem', borderRadius: '6px' }}>
-                      🗑️ Delete
+                      🗑️ Delete Test
                     </button>
                   </div>
                 </li>

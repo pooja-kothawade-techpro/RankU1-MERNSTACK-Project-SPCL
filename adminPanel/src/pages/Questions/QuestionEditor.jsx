@@ -180,6 +180,19 @@ const QuestionEditor = () => {
     }
   };
 
+  const handleDeleteAllQuestions = async () => {
+    if (window.confirm('Are you sure you want to delete ALL questions from this test? This action cannot be undone.')) {
+      try {
+        await api.delete(`/questions/test/${testId}`);
+        fetchQuestions();
+        alert('All questions deleted successfully!');
+      } catch (err) {
+        console.error(err);
+        alert(err.response?.data?.message || 'Failed to delete questions');
+      }
+    }
+  };
+
   const getSubmitButtonText = () => {
     if (editingQuestion) return '💾 Save Changes';
     if (pdfFile) return isUploading ? '⏳ Uploading and Parsing PDF...' : '🚀 Automatic Add from PDF';
@@ -204,11 +217,30 @@ const QuestionEditor = () => {
 
       <div className="grid-2col-equal" style={{ gap: '2rem', alignItems: 'start' }}>
         <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', height: '85vh' }}>
-          <div style={{ padding: '1.5rem 1.5rem 0.5rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ padding: '1.5rem 1.5rem 0.5rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
             <h3 style={{ margin: 0 }}>Current Questions ({questions.length})</h3>
-            <span style={{ fontSize: '0.8rem', background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '20px', color: 'var(--text-muted)' }}>
-              Live in Test
-            </span>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.8rem', background: 'rgba(255,255,255,0.05)', padding: '4px 10px', borderRadius: '20px', color: 'var(--text-muted)' }}>
+                Live in Test
+              </span>
+              {questions.length > 0 && (
+                <button
+                  onClick={handleDeleteAllQuestions}
+                  style={{
+                    background: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid var(--danger)',
+                    color: '#ef4444',
+                    padding: '0.35rem 0.75rem',
+                    borderRadius: '6px',
+                    fontSize: '0.75rem',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                  }}
+                >
+                  🗑️ Delete All Questions
+                </button>
+              )}
+            </div>
           </div>
 
           <div style={{ overflowY: 'auto', flex: 1, padding: '1rem 1.5rem' }}>
