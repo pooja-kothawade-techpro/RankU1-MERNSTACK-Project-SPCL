@@ -15,7 +15,7 @@ router.get("/:id/attempt", protect, getTestForUser);
 router.post("/:id/submit", protect, submitTest);
 
 router.route("/:id")
-  .get(protect, getTestById)
+  .get(getTestById)
   .put(protect, admin, updateTest)
   .delete(protect, admin, deleteTest);
 
