@@ -20,8 +20,8 @@ const TestSeriesDetail = () => {
         const res = await api.get(`/tests/${id}`);
         setTest(res.data);
 
-        if (res.data && res.data.seriesTitle) {
-          const seriesRes = await api.get(`/tests?seriesTitle=${encodeURIComponent(res.data.seriesTitle)}`);
+        if (res.data && res.data.exam) {
+          const seriesRes = await api.get(`/tests?exam=${encodeURIComponent(res.data.exam)}`);
           setSeriesTests(seriesRes.data || []);
         } else {
           setSeriesTests(res.data ? [res.data] : []);
