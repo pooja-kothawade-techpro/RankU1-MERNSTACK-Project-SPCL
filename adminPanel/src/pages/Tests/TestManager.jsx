@@ -97,6 +97,18 @@ const TestManager = () => {
     return testTitleOptionsMap[formData.seriesTitle] || [];
   }, [formData.seriesTitle]);
 
+  const groupedTests = useMemo(() => {
+    const grouped = {};
+    tests.forEach((t) => {
+      const examKey = t.exam || 'Other';
+      if (!grouped[examKey]) {
+        grouped[examKey] = [];
+      }
+      grouped[examKey].push(t);
+    });
+    return grouped;
+  }, [tests]);
+
   const resetForm = () => {
     setFormData(createInitialForm());
     setEditingTest(null);
@@ -218,101 +230,128 @@ const TestManager = () => {
             </span>
           </div>
 
-          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1rem', overflowY: 'auto', flex: 1, paddingRight: '0.5rem' }}>
+          <div style={{ overflowY: 'auto', flex: 1, paddingRight: '0.5rem' }}>
             {tests.length > 0 ? (
-              tests.map((t) => (
-                <li
-                  key={t._id}
-                  style={{
-                    padding: '1.25rem',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: '10px',
+              Object.entries(groupedTests).map(([exam, examTests]) => (
+                <div key={exam} style={{ marginBottom: '2rem' }}>
+                  <div style={{ 
+                    fontSize: '1.1rem', 
+                    fontWeight: 700, 
+                    color: '#fff', 
+                    marginBottom: '1rem',
+                    paddingBottom: '0.5rem',
+                    borderBottom: '2px solid var(--primary)',
                     display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.75rem',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div>
-                      <strong style={{ fontSize: '1.05rem', color: '#fff' }}>{t.testTitle}</strong>
-                      <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '0.25rem', lineHeight: '1.4' }}>
-                        {t.description || 'No description provided.'}
-                      </p>
-
-                      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '0.6rem', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.04)', padding: '2px 8px', borderRadius: '4px', color: 'var(--text-muted)' }}>
-                          {t.exam}
-                        </span>
-                        <span style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.04)', padding: '2px 8px', borderRadius: '4px', color: 'var(--text-muted)' }}>
-                          {t.seriesTitle}
-                        </span>
-                        <span style={{ fontSize: '0.75rem', background: 'rgba(250, 204, 21, 0.1)', padding: '2px 8px', borderRadius: '4px', color: 'var(--primary)', fontWeight: 600 }}>
-                          {t.examCategory}
-                        </span>
-                        <span style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.04)', padding: '2px 8px', borderRadius: '4px', color: 'var(--text-muted)' }}>
-                          ⏳ {t.duration}
-                        </span>
-                        <span style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.04)', padding: '2px 8px', borderRadius: '4px', color: 'var(--text-muted)' }}>
-                          🏁 {t.marks}
-                        </span>
-                        <span style={{ fontSize: '0.75rem', background: 'rgba(59, 130, 246, 0.1)', padding: '2px 8px', borderRadius: '4px', color: '#3b82f6', fontWeight: 600 }}>
-                          {t.questionType}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: '0.75rem',
-                            background: t.difficulty === 'Easy' ? 'rgba(16,185,129,0.1)' : t.difficulty === 'Medium' ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)',
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            color: t.difficulty === 'Easy' ? '#10b981' : t.difficulty === 'Medium' ? '#f59e0b' : '#ef4444',
-                            fontWeight: 600,
-                          }}
-                        >
-                          {t.difficulty || 'Easy'}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: '0.75rem',
-                            background: t.teststatus === 'free' ? 'rgba(16,185,129,0.1)' : t.teststatus === 'locked' ? 'rgba(245,158,11,0.1)' : 'rgba(148,163,184,0.15)',
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            color: t.teststatus === 'free' ? '#10b981' : t.teststatus === 'locked' ? '#f59e0b' : '#cbd5e1',
-                            fontWeight: 700,
-                          }}
-                        >
-                          {t.teststatus}
-                        </span>
-                        <span style={{ fontSize: '0.75rem', background: 'rgba(59, 130, 246, 0.1)', padding: '2px 8px', borderRadius: '4px', color: '#3b82f6', fontWeight: 600 }}>
-                          No.of Q: {t.questionCount ?? 0}
-                        </span>
-                        <span style={{ fontSize: '0.75rem', background: 'rgba(168, 85, 247, 0.12)', padding: '2px 8px', borderRadius: '4px', color: '#c084fc', fontWeight: 600 }}>
-                          🎯 Limit: {t.questionsLimit}
-                        </span>
-                      </div>
-                    </div>
+                    alignItems: 'center',
+                    gap: '0.5rem'
+                  }}>
+                    <span style={{ 
+                      background: 'rgba(59, 130, 246, 0.1)', 
+                      padding: '0.25rem 0.75rem', 
+                      borderRadius: '6px',
+                      fontSize: '0.85rem',
+                      color: '#3b82f6'
+                    }}>
+                      {exam}
+                    </span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 400 }}>
+                      ({examTests.length} {examTests.length === 1 ? 'test' : 'tests'})
+                    </span>
                   </div>
+                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    {examTests.map((t) => (
+                      <li
+                        key={t._id}
+                        style={{
+                          padding: '1.25rem',
+                          background: 'rgba(255, 255, 255, 0.02)',
+                          border: '1px solid var(--border-color)',
+                          borderRadius: '10px',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.75rem',
+                          transition: 'all 0.2s ease',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <div>
+                            <strong style={{ fontSize: '1.05rem', color: '#fff' }}>{t.testTitle}</strong>
+                            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginTop: '0.25rem', lineHeight: '1.4' }}>
+                              {t.description || 'No description provided.'}
+                            </p>
 
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.04)', paddingTop: '0.75rem', marginTop: '0.25rem', flexWrap: 'wrap' }}>
-                    <Link to={`/questions/${t._id}`} className="btn-outline" style={{ padding: '0.4rem 1rem', fontSize: '0.8rem', borderRadius: '6px' }}>
-                      📋 Manage Questions
-                    </Link>
-                    <button onClick={() => handleEditClick(t)} className="btn-outline" style={{ padding: '0.4rem 1rem', fontSize: '0.8rem', borderRadius: '6px' }}>
-                      ✏️ Edit
-                    </button>
-                    <button onClick={() => handleDeleteTest(t._id)} className="btn-primary" style={{ background: 'var(--danger)', color: '#fff', padding: '0.4rem 1rem', fontSize: '0.8rem', borderRadius: '6px' }}>
-                      🗑️ Delete Test
-                    </button>
-                  </div>
-                </li>
+                            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '0.6rem', flexWrap: 'wrap' }}>
+                              <span style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.04)', padding: '2px 8px', borderRadius: '4px', color: 'var(--text-muted)' }}>
+                                {t.seriesTitle}
+                              </span>
+                              <span style={{ fontSize: '0.75rem', background: 'rgba(250, 204, 21, 0.1)', padding: '2px 8px', borderRadius: '4px', color: 'var(--primary)', fontWeight: 600 }}>
+                                {t.examCategory}
+                              </span>
+                              <span style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.04)', padding: '2px 8px', borderRadius: '4px', color: 'var(--text-muted)' }}>
+                                ⏳ {t.duration}
+                              </span>
+                              <span style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.04)', padding: '2px 8px', borderRadius: '4px', color: 'var(--text-muted)' }}>
+                                🏁 {t.marks}
+                              </span>
+                              <span style={{ fontSize: '0.75rem', background: 'rgba(59, 130, 246, 0.1)', padding: '2px 8px', borderRadius: '4px', color: '#3b82f6', fontWeight: 600 }}>
+                                {t.questionType}
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: '0.75rem',
+                                  background: t.difficulty === 'Easy' ? 'rgba(16,185,129,0.1)' : t.difficulty === 'Medium' ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)',
+                                  padding: '2px 8px',
+                                  borderRadius: '4px',
+                                  color: t.difficulty === 'Easy' ? '#10b981' : t.difficulty === 'Medium' ? '#f59e0b' : '#ef4444',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {t.difficulty || 'Easy'}
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: '0.75rem',
+                                  background: t.teststatus === 'free' ? 'rgba(16,185,129,0.1)' : t.teststatus === 'locked' ? 'rgba(245,158,11,0.1)' : 'rgba(148,163,184,0.15)',
+                                  padding: '2px 8px',
+                                  borderRadius: '4px',
+                                  color: t.teststatus === 'free' ? '#10b981' : t.teststatus === 'locked' ? '#f59e0b' : '#cbd5e1',
+                                  fontWeight: 700,
+                                }}
+                              >
+                                {t.teststatus}
+                              </span>
+                              <span style={{ fontSize: '0.75rem', background: 'rgba(59, 130, 246, 0.1)', padding: '2px 8px', borderRadius: '4px', color: '#3b82f6', fontWeight: 600 }}>
+                                No.of Q: {t.questionCount ?? 0}
+                              </span>
+                              <span style={{ fontSize: '0.75rem', background: 'rgba(168, 85, 247, 0.12)', padding: '2px 8px', borderRadius: '4px', color: '#c084fc', fontWeight: 600 }}>
+                                🎯 Limit: {t.questionsLimit}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.04)', paddingTop: '0.75rem', marginTop: '0.25rem', flexWrap: 'wrap' }}>
+                          <Link to={`/questions/${t._id}`} className="btn-outline" style={{ padding: '0.4rem 1rem', fontSize: '0.8rem', borderRadius: '6px' }}>
+                            📋 Manage Questions
+                          </Link>
+                          <button onClick={() => handleEditClick(t)} className="btn-outline" style={{ padding: '0.4rem 1rem', fontSize: '0.8rem', borderRadius: '6px' }}>
+                            ✏️ Edit
+                          </button>
+                          <button onClick={() => handleDeleteTest(t._id)} className="btn-primary" style={{ background: 'var(--danger)', color: '#fff', padding: '0.4rem 1rem', fontSize: '0.8rem', borderRadius: '6px' }}>
+                            🗑️ Delete Test
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))
             ) : (
               <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--text-muted)' }}>
                 No active tests found in database. Use the creator to add your first test!
               </div>
             )}
-          </ul>
+          </div>
         </div>
 
         <div className="glass-panel" style={{ height: 'calc(100vh - 200px)', display: 'flex', flexDirection: 'column', position: 'sticky', top: '1rem' }}>
