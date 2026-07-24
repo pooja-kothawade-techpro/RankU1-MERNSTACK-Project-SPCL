@@ -48,7 +48,7 @@ const TestSeries = () => {
               grouped[finalCategory] = {
                 ...t, 
                 category: finalCategory,
-                title: t.seriesTitle || `${finalCategory} Exam Series`, 
+                title: t.exam || t.category || `${finalCategory} Exam Series`, 
                 description: t.description || `Comprehensive mock tests, live exams, and practice papers for ${finalCategory}.`,
                 totalTests: 1 
               };
@@ -56,9 +56,6 @@ const TestSeries = () => {
               grouped[finalCategory].totalTests += 1;
               if (!grouped[finalCategory].seriesTitle && t.seriesTitle) {
                 grouped[finalCategory].seriesTitle = t.seriesTitle;
-              }
-              if ((!grouped[finalCategory].title || grouped[finalCategory].title === `${finalCategory} Exam Series`) && t.seriesTitle) {
-                grouped[finalCategory].title = t.seriesTitle;
               }
             }
           });

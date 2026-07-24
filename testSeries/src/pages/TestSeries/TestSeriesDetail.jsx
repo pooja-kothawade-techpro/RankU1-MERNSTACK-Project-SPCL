@@ -117,6 +117,7 @@ const TestSeriesDetail = () => {
           </div>
           <div className="bannerText">
             <h1>{test.exam}</h1>
+            <p>Ace your upcoming exams with realistic test simulations.</p>
           </div>
         </div>
         <div className="bannerRight">
