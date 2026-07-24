@@ -116,8 +116,7 @@ const TestSeriesDetail = () => {
             </svg>
           </div>
           <div className="bannerText">
-            <h1>{test.testTitle}</h1>
-            <p>{test.description || 'Master your preparation with our exam-relevant mock tests.'}</p>
+            <h1>{test.exam}</h1>
           </div>
         </div>
         <div className="bannerRight">
